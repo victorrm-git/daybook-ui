@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guards';
 import { Shell } from './core/layout/shell';
+import { worklogEnabledGuard } from './core/profile/worklog-enabled.guard';
 
 export const routes: Routes = [
   {
@@ -30,6 +31,11 @@ export const routes: Routes = [
       {
         path: 'days/:date/close',
         loadComponent: () => import('./features/closing/closing.page').then((m) => m.ClosingPage),
+      },
+      {
+        path: 'worklog',
+        canActivate: [worklogEnabledGuard],
+        loadComponent: () => import('./features/worklog/worklog.page').then((m) => m.WorklogPage),
       },
       {
         path: 'goals',

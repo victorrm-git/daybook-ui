@@ -40,6 +40,11 @@ import { ProfileStore } from '../profile/profile.store';
         <a mat-button routerLink="/goals" routerLinkActive="active">
           {{ 'nav.goals' | t }}
         </a>
+        @if (profile.profile()?.settings?.worklogEnabled) {
+          <a mat-button routerLink="/worklog" routerLinkActive="active" class="optional">
+            {{ 'nav.worklog' | t }}
+          </a>
+        }
       </nav>
       <span class="spacer"></span>
       <button mat-button [matMenuTriggerFor]="userMenu" class="user-button">
@@ -98,7 +103,8 @@ import { ProfileStore } from '../profile/profile.store';
       flex: 1;
     }
     @media (max-width: 599px) {
-      .alias {
+      .alias,
+      .optional {
         display: none;
       }
       .nav {

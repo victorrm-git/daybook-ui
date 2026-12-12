@@ -199,3 +199,10 @@ export interface PendingReview {
   dueOn: string;
   goals: { id: string; title: string; progress: number }[];
 }
+
+export interface WorklogEntry {
+  date: string;
+  done: string;
+  learned: string;
+  editable: boolean;
+}

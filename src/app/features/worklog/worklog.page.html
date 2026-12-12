@@ -1,0 +1,125 @@
+<div class="page narrow">
+  <header class="header">
+    <div>
+      <h1>{{ 'worklog.title' | t }}</h1>
+      <p class="muted subtitle">{{ 'worklog.subtitle' | t }}</p>
+    </div>
+    <button mat-stroked-button (click)="exportMarkdown()" [disabled]="entries().length === 0">
+      <mat-icon fontSet="material-symbols-outlined">download</mat-icon>
+      {{ 'worklog.export' | t }}
+    </button>
+  </header>
+
+  <div class="filters">
+    <mat-button-toggle-group hideSingleSelectionIndicator [value]="range()" (change)="applyRange($event.value)">
+      @for (option of ranges; track option) {
+        <mat-button-toggle [value]="option">{{ rangeKey(option) | t }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    @if (range() === 'custom') {
+      <div class="custom">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'worklog.from' | t }}</mat-label>
+          <input matInput type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" [max]="today()" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'worklog.to' | t }}</mat-label>
+          <input matInput type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" [max]="today()" />
+        </mat-form-field>
+        <button mat-flat-button (click)="applyCustom()">OK</button>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+      <mat-label>{{ 'worklog.search' | t }}</mat-label>
+      <mat-icon matPrefix fontSet="material-symbols-outlined">search</mat-icon>
+      <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    </mat-form-field>
+  </div>
+
+  @if (rangeError()) {
+    <p class="error" role="alert">{{ 'worklog.invalidRange' | t }}</p>
+  }
+
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="36" /></div>
+  } @else if (failed()) {
+    <div class="center">
+      <p>{{ 'error.generic' | t }}</p>
+      <button mat-stroked-button (click)="load()">{{ 'error.retry' | t }}</button>
+    </div>
+  } @else {
+    <!-- Today -->
+    @if (to() === today()) {
+      <section class="entry today">
+        <div class="entry-head">
+          <h2>{{ 'worklog.today' | t }}</h2>
+          @if (todayEditable() && editing() !== today()) {
+            <button mat-button (click)="startEdit(todayEntry(), today())">
+              <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+              {{ (todayEntry() ? 'common.edit' : 'worklog.write') | t }}
+            </button>
+          }
+        </div>
+        @if (editing() === today()) {
+          <ng-container *ngTemplateOutlet="editor; context: { date: today() }" />
+        } @else if (todayEntry(); as entry) {
+          <ng-container *ngTemplateOutlet="content; context: { entry: entry }" />
+        } @else {
+          <p class="muted">{{ 'home.worklog.empty' | t }}</p>
+        }
+      </section>
+    }
+
+    <p class="muted count">{{ 'worklog.count' | t: { count: pastEntries().length } }}</p>
+
+    @for (entry of pastEntries(); track entry.date) {
+      <section class="entry">
+        <div class="entry-head">
+          <h2>{{ isoToDate(entry.date) | date: 'fullDate' : undefined : i18n.language() }}</h2>
+          @if (entry.editable && editing() !== entry.date) {
+            <button mat-icon-button (click)="startEdit(entry, entry.date)" [attr.aria-label]="'common.edit' | t">
+              <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+            </button>
+          }
+        </div>
+        @if (editing() === entry.date) {
+          <ng-container *ngTemplateOutlet="editor; context: { date: entry.date }" />
+        } @else {
+          <ng-container *ngTemplateOutlet="content; context: { entry: entry }" />
+        }
+      </section>
+    } @empty {
+      <p class="muted empty">{{ (search() ? 'worklog.noMatches' : 'worklog.empty') | t }}</p>
+    }
+  }
+</div>
+
+<ng-template #content let-entry="entry">
+  @if (entry.done) {
+    <h3 class="label">{{ 'home.worklog.done' | t }}</h3>
+    <p class="text">{{ entry.done }}</p>
+  }
+  @if (entry.learned) {
+    <h3 class="label">{{ 'home.worklog.learned' | t }}</h3>
+    <p class="text">{{ entry.learned }}</p>
+  }
+</ng-template>
+
+<ng-template #editor let-date="date">
+  <div class="editor">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'closing.worklog.done' | t }}</mat-label>
+      <textarea matInput rows="4" maxlength="5000" [(ngModel)]="draft.done"></textarea>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'closing.worklog.learned' | t }}</mat-label>
+      <textarea matInput rows="4" maxlength="5000" [(ngModel)]="draft.learned"></textarea>
+    </mat-form-field>
+    <div class="actions">
+      <button mat-button (click)="cancelEdit()">{{ 'common.cancel' | t }}</button>
+      <button mat-flat-button [disabled]="saving()" (click)="save(date)">{{ 'common.save' | t }}</button>
+    </div>
+  </div>
+</ng-template>

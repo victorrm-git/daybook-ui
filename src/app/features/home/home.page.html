@@ -206,6 +206,7 @@
             <mat-card appearance="outlined" class="wide">
               <mat-card-header>
                 <mat-card-title>{{ 'home.worklog.title' | t }}</mat-card-title>
+                <a mat-button class="card-action" routerLink="/worklog">{{ 'home.worklog.open' | t }}</a>
               </mat-card-header>
               <mat-card-content>
                 @if (day.worklog; as worklog) {
