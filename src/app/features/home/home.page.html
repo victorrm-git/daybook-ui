@@ -66,6 +66,7 @@
             <mat-card-content>
               <h2>{{ 'home.welcome.title' | t }}</h2>
               <p class="muted">{{ 'home.welcome.text' | t }}</p>
+              <a mat-flat-button routerLink="/habits">{{ 'home.habits.create' | t }}</a>
             </mat-card-content>
           </mat-card>
         }
@@ -105,6 +106,9 @@
           <mat-card appearance="outlined">
             <mat-card-header>
               <mat-card-title>{{ 'home.habits.title' | t }}</mat-card-title>
+              @if (day.habits.length > 0) {
+                <a mat-button class="card-action" routerLink="/habits">{{ 'home.habits.manage' | t }}</a>
+              }
             </mat-card-header>
             <mat-card-content>
               @for (habit of day.habits; track habit.habitId) {
@@ -117,14 +121,40 @@
                       {{ 'home.habits.streak' | t: { count: habit.currentStreak } }}
                     </span>
                   }
-                  <mat-icon fontSet="material-symbols-outlined" [class.done]="habit.done === true">
-                    {{
-                      habit.done === true ? 'check_circle' : habit.done === false ? 'cancel' : 'radio_button_unchecked'
-                    }}
-                  </mat-icon>
+                  @if (day.editable) {
+                    <div class="mark" role="group" [attr.aria-label]="habit.name">
+                      <button
+                        mat-icon-button
+                        [class.selected-done]="habit.done === true"
+                        [attr.aria-pressed]="habit.done === true"
+                        [matTooltip]="'home.habits.markDone' | t"
+                        [attr.aria-label]="'home.habits.markDone' | t"
+                        (click)="markHabit(habit.habitId, true)"
+                      >
+                        <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
+                      </button>
+                      <button
+                        mat-icon-button
+                        [class.selected-not-done]="habit.done === false"
+                        [attr.aria-pressed]="habit.done === false"
+                        [matTooltip]="'home.habits.markNotDone' | t"
+                        [attr.aria-label]="'home.habits.markNotDone' | t"
+                        (click)="markHabit(habit.habitId, false)"
+                      >
+                        <mat-icon fontSet="material-symbols-outlined">close</mat-icon>
+                      </button>
+                    </div>
+                  } @else {
+                    <mat-icon fontSet="material-symbols-outlined" [class.done]="habit.done === true">
+                      {{
+                        habit.done === true ? 'check_circle' : habit.done === false ? 'cancel' : 'radio_button_unchecked'
+                      }}
+                    </mat-icon>
+                  }
                 </div>
               } @empty {
                 <p class="muted">{{ 'home.habits.empty' | t }}</p>
+                <a mat-stroked-button routerLink="/habits">{{ 'home.habits.create' | t }}</a>
               }
             </mat-card-content>
           </mat-card>

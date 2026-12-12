@@ -145,3 +145,30 @@ mat-card-content {
   white-space: pre-wrap;
   margin: 4px 0 var(--db-space-1);
 }
+
+mat-card-header {
+  align-items: center;
+}
+
+.card-action {
+  margin-left: auto;
+}
+
+.mark {
+  display: flex;
+  gap: 2px;
+}
+
+.mark button {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mark .selected-done {
+  color: #fff;
+  background: var(--db-success);
+}
+
+.mark .selected-not-done {
+  color: var(--mat-sys-on-error);
+  background: var(--mat-sys-error);
+}

@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
+import { TranslationKey } from '../../core/i18n/translations';
 import { ProfileStore } from '../../core/profile/profile.store';
 import { DayView, PendingDay } from '../../shared/models/api.models';
 import { DaysApi } from './days.api';
@@ -32,6 +33,29 @@ export class HomeStore {
   readonly previousDayNotClosed = computed(
     () => this.daySignal()?.warnings.includes('PREVIOUS_DAY_NOT_CLOSED') ?? false,
   );
+
+  /**
+   * Marks a habit for the shown day. Optimistic: the UI changes at once and is reverted if the
+   * API fails. Returns the translation key of the error, or null on success.
+   */
+  async markHabit(habitId: string, done: boolean): Promise<TranslationKey | null> {
+    const previous = this.daySignal();
+    if (!previous || !previous.editable) {
+      return 'error.dayLocked';
+    }
+    this.daySignal.set({
+      ...previous,
+      habits: previous.habits.map((habit) => (habit.habitId === habitId ? { ...habit, done } : habit)),
+    });
+    try {
+      const updated = await firstValueFrom(this.api.markHabits(previous.date, [{ habitId, done }]));
+      this.daySignal.set(updated);
+      return null;
+    } catch (error) {
+      this.daySignal.set(previous);
+      return error instanceof ApiError && error.code === 'DAY_LOCKED' ? 'error.dayLocked' : 'home.habits.saveError';
+    }
+  }
 
   async load(): Promise<void> {
     this.stateSignal.set('loading');

@@ -5,7 +5,9 @@ import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { TranslationKey } from '../../core/i18n/translations';
@@ -22,6 +24,7 @@ import { HomeStore } from './home.store';
     MatIconModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
+    RouterLink,
     TranslatePipe,
   ],
   providers: [HomeStore],
@@ -46,6 +49,15 @@ export class HomePage implements OnInit {
 
   ngOnInit(): void {
     void this.store.load();
+  }
+
+  private readonly snackBar = inject(MatSnackBar);
+
+  protected async markHabit(habitId: string, done: boolean): Promise<void> {
+    const error = await this.store.markHabit(habitId, done);
+    if (error) {
+      this.snackBar.open(this.i18n.translate(error), undefined, { duration: 4000 });
+    }
   }
 
   protected statusKey(status: DayStatus): TranslationKey {
