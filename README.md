@@ -1,59 +1,53 @@
-# DaybookUi
+# daybook-ui
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Web client of **Daybook**, an app to close each day: mark completed habits, plan up to three tasks for tomorrow and log what you did and learned.
 
-## Development server
+Angular 22 · Angular Material (Material 3) · Signals · zoneless · runtime i18n (English / Spanish).
 
-To start a local development server, run:
+## Requirements
 
-```bash
-ng serve
-```
+- Node.js 22+ and npm
+- [daybook-service](../daybook-service) running on `http://localhost:8080`
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Run locally
 
 ```bash
-ng generate component component-name
+npm install
+npm start        # http://localhost:4200, /api is proxied to http://localhost:8080
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Scripts
 
-```bash
-ng generate --help
+| Command | Description |
+|---|---|
+| `npm start` | Dev server with API proxy (`proxy.conf.json`) |
+| `npm run build` | Production build in `dist/` |
+| `npm test` | Unit tests (Vitest) |
+
+## Structure
+
+```
+src/app
+├── core          auth, http interceptors, i18n, layout, profile
+├── shared        API models
+└── features      auth (login, register), home, not-found
 ```
 
-## Building
+## Authentication
 
-To build the project run:
+`AuthProvider` is a port with two planned implementations:
 
-```bash
-ng build
+- `LocalAuthProvider` (current): uses the local-only endpoints of daybook-service.
+- Cognito provider (pending): Amplify Auth against the Cognito user pool.
+
+Select it with `authMode` in `src/environments`.
+
+## Internationalisation
+
+Texts live in `src/app/core/i18n/translations.ts`. Use the `t` pipe in templates:
+
+```html
+{{ 'home.greeting' | t: { alias: 'victor' } }}
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The language can be changed from the user menu and is remembered in the browser.

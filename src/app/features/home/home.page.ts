@@ -1,0 +1,59 @@
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { TranslationKey } from '../../core/i18n/translations';
+import { DayStatus } from '../../shared/models/api.models';
+import { HomeStore } from './home.store';
+
+@Component({
+  selector: 'app-home-page',
+  imports: [
+    DatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatChipsModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule,
+    TranslatePipe,
+  ],
+  providers: [HomeStore],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './home.page.html',
+  styleUrl: './home.page.scss',
+})
+export class HomePage implements OnInit {
+  protected readonly store = inject(HomeStore);
+  protected readonly i18n = inject(I18nService);
+
+  constructor() {
+    // Reload when the user comes back to the tab: the logical day may have changed.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void this.store.load();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('visibilitychange', onVisible));
+  }
+
+  ngOnInit(): void {
+    void this.store.load();
+  }
+
+  protected statusKey(status: DayStatus): TranslationKey {
+    return `day.status.${status}`;
+  }
+
+  /** Local date (YYYY-MM-DD) as a Date at noon, to avoid time zone shifts when formatting. */
+  protected asDate(isoDate: string): Date {
+    return new Date(`${isoDate}T12:00:00`);
+  }
+}

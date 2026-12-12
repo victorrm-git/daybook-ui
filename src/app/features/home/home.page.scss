@@ -1,0 +1,147 @@
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--db-space-2);
+  padding: var(--db-space-4) 0;
+  text-align: center;
+}
+
+.big-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--db-space-1);
+  padding: 12px var(--db-space-2);
+  margin-bottom: var(--db-space-3);
+  border-radius: var(--db-radius);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.banner.warning {
+  color: var(--db-warning);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--db-space-2);
+  margin-bottom: var(--db-space-1);
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+}
+
+.date {
+  margin: 4px 0 0;
+  text-transform: capitalize;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--db-space-2);
+}
+
+.closes-at {
+  margin: 0 0 var(--db-space-3);
+}
+
+.welcome {
+  margin-bottom: var(--db-space-3);
+}
+
+.welcome h2 {
+  font: var(--mat-sys-title-large);
+  margin: var(--db-space-1) 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--db-space-2);
+}
+
+.grid .wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 719px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+mat-card-content {
+  padding-top: var(--db-space-1);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.grow {
+  flex: 1;
+}
+
+.habit-icon {
+  width: 24px;
+  text-align: center;
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--mat-sys-body-small);
+}
+
+.small {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.done {
+  color: var(--db-success);
+}
+
+.completed {
+  text-decoration: line-through;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.hint {
+  margin-top: 0;
+}
+
+.warning-text {
+  color: var(--db-warning);
+}
+
+.label {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+  margin-top: var(--db-space-1);
+}
+
+.pre {
+  white-space: pre-wrap;
+  margin: 4px 0 var(--db-space-1);
+}

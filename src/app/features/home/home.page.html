@@ -1,0 +1,154 @@
+<div class="page">
+  @switch (store.state()) {
+    @case ('loading') {
+      <div class="center" aria-busy="true">
+        <mat-spinner diameter="40" />
+      </div>
+    }
+
+    @case ('error') {
+      <div class="center">
+        <mat-icon fontSet="material-symbols-outlined" class="big-icon">cloud_off</mat-icon>
+        <p>
+          {{ (store.error()?.isNetworkError ? 'error.network' : 'error.generic') | t }}
+        </p>
+        <button mat-stroked-button (click)="store.load()">{{ 'error.retry' | t }}</button>
+      </div>
+    }
+
+    @case ('ready') {
+      @if (store.day(); as day) {
+        <!-- Banners -->
+        @if (store.pending().length > 0) {
+          <div class="banner warning" role="status">
+            <mat-icon fontSet="material-symbols-outlined">event_busy</mat-icon>
+            <span>
+              @if (store.pending().length === 1) {
+                {{ 'home.pendingOne' | t }}
+              } @else {
+                {{ 'home.pending' | t: { count: store.pending().length } }}
+              }
+            </span>
+          </div>
+        }
+
+        <!-- Header -->
+        <header class="header">
+          <div>
+            <h1>{{ 'home.greeting' | t: { alias: store.profile()?.alias ?? '' } }}</h1>
+            <p class="muted date">
+              {{ asDate(day.date) | date: 'fullDate' : undefined : i18n.language() }}
+            </p>
+          </div>
+          <div class="header-actions">
+            <mat-chip-set>
+              <mat-chip [class]="'status ' + day.status" disableRipple>
+                {{ statusKey(day.status) | t }}
+              </mat-chip>
+            </mat-chip-set>
+            @if (day.status === 'OPEN') {
+              <button mat-flat-button disabled [matTooltip]="'home.comingSoon' | t">
+                <mat-icon fontSet="material-symbols-outlined">bedtime</mat-icon>
+                {{ 'home.closeDay' | t }}
+              </button>
+            }
+          </div>
+        </header>
+
+        @if (day.status === 'OPEN') {
+          <p class="muted closes-at">
+            {{ 'home.closesSoon' | t: { time: (day.closesAt | date: 'shortTime' : undefined : i18n.language()) ?? '' } }}
+          </p>
+        }
+
+        @if (store.isNewUser()) {
+          <mat-card appearance="outlined" class="welcome">
+            <mat-card-content>
+              <h2>{{ 'home.welcome.title' | t }}</h2>
+              <p class="muted">{{ 'home.welcome.text' | t }}</p>
+            </mat-card-content>
+          </mat-card>
+        }
+
+        <div class="grid">
+          <!-- Tasks -->
+          <mat-card appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>{{ 'home.tasks.title' | t }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              @if (store.previousDayNotClosed() && day.tasks.length === 0) {
+                <p class="hint warning-text">{{ 'home.previousDayNotClosed' | t }}</p>
+              }
+              @for (task of day.tasks; track task.position) {
+                <div class="row">
+                  <mat-icon fontSet="material-symbols-outlined" [class.done]="task.completed">
+                    {{ task.completed ? 'check_circle' : 'radio_button_unchecked' }}
+                  </mat-icon>
+                  <span [class.completed]="task.completed">{{ task.title }}</span>
+                  @if (task.lateDefined) {
+                    <mat-icon
+                      fontSet="material-symbols-outlined"
+                      class="muted small"
+                      [matTooltip]="'home.tasks.lateDefined' | t"
+                      >schedule</mat-icon
+                    >
+                  }
+                </div>
+              } @empty {
+                <p class="muted">{{ 'home.tasks.empty' | t }}</p>
+              }
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Habits -->
+          <mat-card appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>{{ 'home.habits.title' | t }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              @for (habit of day.habits; track habit.habitId) {
+                <div class="row">
+                  <span class="habit-icon" aria-hidden="true">{{ habit.icon ?? '•' }}</span>
+                  <span class="grow">{{ habit.name }}</span>
+                  @if (habit.currentStreak > 0) {
+                    <span class="streak muted">
+                      <mat-icon fontSet="material-symbols-outlined" class="small">local_fire_department</mat-icon>
+                      {{ 'home.habits.streak' | t: { count: habit.currentStreak } }}
+                    </span>
+                  }
+                  <mat-icon fontSet="material-symbols-outlined" [class.done]="habit.done === true">
+                    {{
+                      habit.done === true ? 'check_circle' : habit.done === false ? 'cancel' : 'radio_button_unchecked'
+                    }}
+                  </mat-icon>
+                </div>
+              } @empty {
+                <p class="muted">{{ 'home.habits.empty' | t }}</p>
+              }
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Done & learned -->
+          @if (store.profile()?.settings?.worklogEnabled) {
+            <mat-card appearance="outlined" class="wide">
+              <mat-card-header>
+                <mat-card-title>{{ 'home.worklog.title' | t }}</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                @if (day.worklog; as worklog) {
+                  <h3 class="label">{{ 'home.worklog.done' | t }}</h3>
+                  <p class="pre">{{ worklog.done }}</p>
+                  <h3 class="label">{{ 'home.worklog.learned' | t }}</h3>
+                  <p class="pre">{{ worklog.learned }}</p>
+                } @else {
+                  <p class="muted">{{ 'home.worklog.empty' | t }}</p>
+                }
+              </mat-card-content>
+            </mat-card>
+          }
+        </div>
+      }
+    }
+  }
+</div>

@@ -1,39 +1,72 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 
+// Minimal theme: one primary colour, neutral surfaces, flat components.
 html {
   height: 100%;
+  color-scheme: light dark;
   @include mat.theme(
     (
       color: (
         primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        tertiary: mat.$green-palette,
       ),
-      typography: Roboto,
+      typography: Inter,
       density: 0,
+    )
+  );
+
+  // Flat cards: border instead of shadow.
+  @include mat.card-overrides(
+    (
+      elevated-container-elevation: none,
+      outlined-outline-color: var(--mat-sys-outline-variant),
     )
   );
 }
 
-body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
+:root {
+  --db-space-1: 8px;
+  --db-space-2: 16px;
+  --db-space-3: 24px;
+  --db-space-4: 32px;
+  --db-content-max-width: 960px;
+  --db-radius: 12px;
+  --db-success: #2e7d32;
+  --db-warning: #b26a00;
+}
 
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
+body {
+  margin: 0;
+  height: 100%;
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
-  margin: 0;
-  height: 100%;
 }
-/* You can add global styles to this file, and also import other style files */
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+
+.page {
+  max-width: var(--db-content-max-width);
+  margin: 0 auto;
+  padding: var(--db-space-3) var(--db-space-2);
+  box-sizing: border-box;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

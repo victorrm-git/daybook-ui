@@ -1,0 +1,71 @@
+// Types of the daybook-service API (v1). To be generated from OpenAPI later.
+
+export interface UserSettings {
+  timezone: string;
+  cutoffTime: string; // HH:mm
+  correctionWindowDays: number;
+  recommendedTasks: number;
+  worklogEnabled: boolean;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  givenName: string;
+  familyName: string;
+  alias: string;
+  settings: UserSettings;
+  today: string; // YYYY-MM-DD, logical day computed by the server
+  version: number;
+  createdAt: string;
+}
+
+export type DayStatus = 'OPEN' | 'CLOSED_MANUAL' | 'CLOSED_AUTO' | 'CORRECTED';
+
+export type MissingToClose = 'HABITS' | 'TOMORROW_TASKS';
+
+export type DayWarning = 'PREVIOUS_DAY_NOT_CLOSED' | 'BELOW_RECOMMENDED_TASKS';
+
+export interface DayHabit {
+  habitId: string;
+  name: string;
+  icon: string | null;
+  done: boolean | null;
+  currentStreak: number;
+}
+
+export interface DayTask {
+  position: number;
+  title: string;
+  completed: boolean;
+  lateDefined: boolean;
+}
+
+export interface Worklog {
+  done: string;
+  learned: string;
+}
+
+export interface DayView {
+  date: string;
+  status: DayStatus;
+  closesAt: string;
+  editable: boolean;
+  editableUntil: string;
+  habits: DayHabit[];
+  worklog: Worklog | null;
+  tasks: DayTask[];
+  tomorrowTasks: DayTask[];
+  canClose: boolean;
+  missingToClose: MissingToClose[];
+  warnings: DayWarning[];
+}
+
+export interface PendingDay {
+  date: string;
+  editableUntil: string;
+}
+
+export interface ItemsResponse<T> {
+  items: T[];
+}
