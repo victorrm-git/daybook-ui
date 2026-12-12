@@ -1,0 +1,142 @@
+<div class="page narrow">
+  <h1>{{ 'settings.title' | t }}</h1>
+
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="36" /></div>
+  } @else {
+    <!-- Profile -->
+    <section class="section">
+      <h2>{{ 'settings.profile' | t }}</h2>
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate class="form">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'settings.email' | t }}</mat-label>
+          <input matInput [value]="profile()?.email ?? ''" disabled />
+        </mat-form-field>
+        <div class="row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'auth.givenName' | t }}</mat-label>
+            <input matInput formControlName="givenName" autocomplete="given-name" />
+            @if (errorKey(profileForm.controls.givenName); as key) {
+              <mat-error>{{ key | t }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'auth.familyName' | t }}</mat-label>
+            <input matInput formControlName="familyName" autocomplete="family-name" />
+            @if (errorKey(profileForm.controls.familyName); as key) {
+              <mat-error>{{ key | t }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'auth.alias' | t }}</mat-label>
+          <input matInput formControlName="alias" autocomplete="nickname" />
+          @if (errorKey(profileForm.controls.alias, 'validation.alias'); as key) {
+            <mat-error>{{ key | t }}</mat-error>
+          }
+        </mat-form-field>
+        <div class="actions">
+          <button mat-flat-button type="submit" [disabled]="savingProfile() || profileForm.pristine">
+            {{ 'common.save' | t }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Day and close -->
+    <section class="section">
+      <h2>{{ 'settings.day' | t }}</h2>
+      <form [formGroup]="dayForm" (ngSubmit)="saveDay()" novalidate class="form">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'settings.timezone' | t }}</mat-label>
+          <input matInput formControlName="timezone" [matAutocomplete]="zones" />
+          <mat-autocomplete #zones="matAutocomplete">
+            @for (zone of filteredTimeZones(); track zone) {
+              <mat-option [value]="zone">{{ zone }}</mat-option>
+            }
+          </mat-autocomplete>
+          @if (dayForm.controls.timezone.invalid && dayForm.controls.timezone.touched) {
+            <mat-error>{{ 'validation.pattern' | t }}</mat-error>
+          }
+        </mat-form-field>
+        <div class="row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'settings.cutoff' | t }}</mat-label>
+            <input matInput type="time" formControlName="cutoffTime" />
+            <mat-hint>{{ 'settings.cutoffHint' | t: { time: cutoffValue() } }}</mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'settings.correctionWindow' | t }}</mat-label>
+            <input matInput type="number" min="0" max="7" formControlName="correctionWindowDays" />
+            <mat-hint>{{ 'settings.correctionWindowHint' | t }}</mat-hint>
+          </mat-form-field>
+        </div>
+        <span class="label">{{ 'settings.recommendedTasks' | t }}</span>
+        <mat-button-toggle-group formControlName="recommendedTasks" hideSingleSelectionIndicator>
+          <mat-button-toggle [value]="1">1</mat-button-toggle>
+          <mat-button-toggle [value]="2">2</mat-button-toggle>
+          <mat-button-toggle [value]="3">3</mat-button-toggle>
+        </mat-button-toggle-group>
+        @if (dayForm.controls.timezone.dirty || dayForm.controls.cutoffTime.dirty) {
+          <p class="warning">{{ 'settings.cutoffWarning' | t }}</p>
+        }
+        <div class="actions">
+          <button mat-flat-button type="submit" [disabled]="savingDay() || dayForm.pristine">
+            {{ 'common.save' | t }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Optional sections -->
+    <section class="section">
+      <h2>{{ 'settings.sections' | t }}</h2>
+      <div class="toggle-row">
+        <div>
+          <span>{{ 'settings.worklog' | t }}</span>
+          <p class="muted hint">{{ 'settings.worklogHint' | t }}</p>
+        </div>
+        <mat-slide-toggle
+          [checked]="profile()?.settings?.worklogEnabled ?? true"
+          (change)="toggleWorklog($event.checked)"
+          [attr.aria-label]="'settings.worklog' | t"
+        />
+      </div>
+    </section>
+
+    <!-- Language -->
+    <section class="section">
+      <h2>{{ 'settings.language' | t }}</h2>
+      <mat-button-toggle-group
+        hideSingleSelectionIndicator
+        [value]="i18n.language()"
+        (change)="i18n.setLanguage($event.value)"
+      >
+        @for (language of languages; track language) {
+          <mat-button-toggle [value]="language">{{ languageLabel(language) | t }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </section>
+
+    <!-- Goals -->
+    <section class="section">
+      <h2>{{ 'settings.goals' | t }}</h2>
+      <div class="toggle-row">
+        <p class="muted hint">{{ 'settings.horizonsHint' | t }}</p>
+        <button mat-stroked-button (click)="openHorizons()">
+          <mat-icon fontSet="material-symbols-outlined">tune</mat-icon>
+          {{ 'goals.manageHorizons' | t }}
+        </button>
+      </div>
+    </section>
+
+    <!-- Account -->
+    <section class="section">
+      <h2>{{ 'settings.account' | t }}</h2>
+      <button mat-stroked-button (click)="signOut()">
+        <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
+        {{ 'nav.logout' | t }}
+      </button>
+    </section>
+  }
+</div>

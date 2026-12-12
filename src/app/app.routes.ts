@@ -38,6 +38,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/worklog/worklog.page').then((m) => m.WorklogPage),
       },
       {
+        path: 'settings',
+        loadComponent: () => import('./features/settings/settings.page').then((m) => m.SettingsPage),
+      },
+      {
         path: 'goals',
         loadComponent: () => import('./features/goals/goals.page').then((m) => m.GoalsPage),
       },

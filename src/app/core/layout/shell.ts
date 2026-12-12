@@ -52,6 +52,10 @@ import { ProfileStore } from '../profile/profile.store';
         <span class="alias">{{ profile.alias() }}</span>
       </button>
       <mat-menu #userMenu="matMenu">
+        <a mat-menu-item routerLink="/settings">
+          <mat-icon fontSet="material-symbols-outlined">settings</mat-icon>
+          <span>{{ 'nav.settings' | t }}</span>
+        </a>
         <button mat-menu-item [matMenuTriggerFor]="languageMenu">
           <mat-icon fontSet="material-symbols-outlined">translate</mat-icon>
           <span>{{ 'nav.language' | t }}</span>
