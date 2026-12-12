@@ -3,7 +3,8 @@ import { firstValueFrom, forkJoin } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
 import { TranslationKey } from '../../core/i18n/translations';
 import { ProfileStore } from '../../core/profile/profile.store';
-import { DayView, PendingDay, TasksResult } from '../../shared/models/api.models';
+import { DayView, PendingDay, PendingReview, TasksResult } from '../../shared/models/api.models';
+import { GoalsApi } from '../goals/goals.api';
 import { DaysApi } from './days.api';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -18,6 +19,9 @@ export class HomeStore {
   private readonly daySignal = signal<DayView | null>(null);
   private readonly pendingSignal = signal<PendingDay[]>([]);
   private readonly errorSignal = signal<ApiError | null>(null);
+  private readonly reviewsSignal = signal<PendingReview[]>([]);
+  private readonly goalsApi = inject(GoalsApi);
+  readonly pendingReviews = this.reviewsSignal.asReadonly();
 
   readonly state = this.stateSignal.asReadonly();
   readonly day = this.daySignal.asReadonly();
@@ -92,11 +96,12 @@ export class HomeStore {
       if (!this.profileStore.profile()) {
         await this.profileStore.load();
       }
-      const { day, pending } = await firstValueFrom(
-        forkJoin({ day: this.api.today(), pending: this.api.pending() }),
+      const { day, pending, reviews } = await firstValueFrom(
+        forkJoin({ day: this.api.today(), pending: this.api.pending(), reviews: this.goalsApi.pendingReviews() }),
       );
       this.daySignal.set(day);
       this.pendingSignal.set(pending.items);
+      this.reviewsSignal.set(reviews.items);
       this.stateSignal.set('ready');
     } catch (error) {
       this.errorSignal.set(error instanceof ApiError ? error : new ApiError(0, 'UNKNOWN'));

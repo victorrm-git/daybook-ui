@@ -178,6 +178,29 @@
             </mat-card-content>
           </mat-card>
 
+          <!-- Pending reviews -->
+          @if (store.pendingReviews().length > 0) {
+            <mat-card appearance="outlined" class="wide">
+              <mat-card-header>
+                <mat-card-title>{{ 'home.reviews.title' | t }}</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                @for (review of store.pendingReviews(); track review.horizonId) {
+                  <div class="row">
+                    <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+                    <span class="grow">
+                      <strong>{{ review.horizonName }}</strong>
+                      <span class="muted"> · {{ 'home.reviews.goals' | t: { count: review.goals.length } }}</span>
+                    </span>
+                    <a mat-stroked-button [routerLink]="['/reviews', review.horizonId]">
+                      {{ 'home.reviews.action' | t }}
+                    </a>
+                  </div>
+                }
+              </mat-card-content>
+            </mat-card>
+          }
+
           <!-- Done & learned -->
           @if (store.profile()?.settings?.worklogEnabled) {
             <mat-card appearance="outlined" class="wide">
