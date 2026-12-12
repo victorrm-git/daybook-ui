@@ -1,0 +1,207 @@
+<div class="page narrow">
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="40" /></div>
+  } @else if (loadFailed()) {
+    <div class="center">
+      <p>{{ 'error.generic' | t }}</p>
+      <button mat-stroked-button (click)="load()">{{ 'error.retry' | t }}</button>
+    </div>
+  } @else if (day(); as day) {
+    @if (result(); as result) {
+      <!-- Final screen -->
+      <section class="result">
+        <mat-icon fontSet="material-symbols-outlined" class="big-icon">
+          {{ result === 'closed' ? 'bedtime' : 'task_alt' }}
+        </mat-icon>
+        @if (notice(); as key) {
+          <p class="notice">{{ key | t }}</p>
+        }
+        @if (result === 'closed') {
+          <h1>{{ 'closing.closed.title' | t }}</h1>
+          <p class="muted">{{ 'closing.closed.text' | t: { count: day.tomorrowTasks.length } }}</p>
+        } @else {
+          <h1>{{ 'closing.corrected.title' | t }}</h1>
+          <p class="muted">{{ 'closing.corrected.text' | t }}</p>
+        }
+        @for (streak of doneStreaks(); track streak.name) {
+          <p class="streak">
+            <mat-icon fontSet="material-symbols-outlined" class="small">local_fire_department</mat-icon>
+            {{ 'closing.streak' | t: { name: streak.name, count: streak.count } }}
+          </p>
+        }
+        <a mat-flat-button routerLink="/">{{ 'closing.backHome' | t }}</a>
+      </section>
+    } @else {
+      <header class="header">
+        @if (mode() === 'close') {
+          <h1>{{ 'closing.title' | t }}</h1>
+        } @else {
+          <h1>
+            {{ 'closing.correctTitle' | t: { date: (isoToDate(day.date) | date: 'longDate' : undefined : i18n.language()) ?? '' } }}
+          </h1>
+        }
+        <p class="muted">{{ isoToDate(day.date) | date: 'fullDate' : undefined : i18n.language() }}</p>
+      </header>
+
+      @if (mode() === 'readonly') {
+        <p class="banner">{{ 'closing.readonly' | t }}</p>
+        <a mat-stroked-button routerLink="/">{{ 'closing.backHome' | t }}</a>
+      } @else {
+        @if (mode() === 'correct') {
+          <p class="banner">
+            {{ 'closing.correctInfo' | t: { until: (day.editableUntil | date: 'medium' : undefined : i18n.language()) ?? '' } }}
+          </p>
+        }
+
+        <mat-stepper [linear]="false" orientation="vertical" #stepper>
+          @for (step of steps(); track step) {
+            @switch (step) {
+              @case ('habits') {
+                <mat-step [label]="'closing.step.habits' | t" [completed]="allHabitsMarked()">
+                  <p>{{ 'closing.habits.question' | t }}</p>
+                  @if (day.habits.length > 0) {
+                    <button mat-button type="button" class="mark-all" (click)="markAllDone()">
+                      <mat-icon fontSet="material-symbols-outlined">done_all</mat-icon>
+                      {{ 'closing.habits.markAll' | t }}
+                    </button>
+                    @for (habit of day.habits; track habit.habitId) {
+                      <div class="habit">
+                        <span class="icon" aria-hidden="true">{{ habit.icon ?? '•' }}</span>
+                        <span class="grow">{{ habit.name }}</span>
+                        <mat-button-toggle-group
+                          [value]="habitMarks()[habit.habitId]"
+                          (change)="setHabit(habit.habitId, $event.value)"
+                          hideSingleSelectionIndicator
+                          [attr.aria-label]="habit.name"
+                        >
+                          <mat-button-toggle [value]="true" class="done-toggle">
+                            {{ 'closing.habits.done' | t }}
+                          </mat-button-toggle>
+                          <mat-button-toggle [value]="false" class="not-done-toggle">
+                            {{ 'closing.habits.notDone' | t }}
+                          </mat-button-toggle>
+                        </mat-button-toggle-group>
+                      </div>
+                    }
+                  } @else {
+                    <p class="muted">{{ 'closing.habits.none' | t }}</p>
+                  }
+                  @if (stepError(); as key) {
+                    <p class="error" role="alert">{{ key | t }}</p>
+                  }
+                  <div class="actions">
+                    <button mat-flat-button type="button" [disabled]="saving()" (click)="saveHabitsAndNext()">
+                      {{ 'common.next' | t }}
+                    </button>
+                  </div>
+                </mat-step>
+              }
+
+              @case ('worklog') {
+                <mat-step [label]="'closing.step.worklog' | t" [optional]="true">
+                  <form [formGroup]="worklogForm" class="worklog">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                      <mat-label>{{ 'closing.worklog.done' | t }}</mat-label>
+                      <textarea matInput formControlName="done" rows="4" maxlength="5000"></textarea>
+                      <mat-hint align="end">{{ worklogForm.controls.done.value.length }} / 5000</mat-hint>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                      <mat-label>{{ 'closing.worklog.learned' | t }}</mat-label>
+                      <textarea matInput formControlName="learned" rows="4" maxlength="5000"></textarea>
+                      <mat-hint align="end">{{ worklogForm.controls.learned.value.length }} / 5000</mat-hint>
+                    </mat-form-field>
+                  </form>
+                  @if (stepError(); as key) {
+                    <p class="error" role="alert">{{ key | t }}</p>
+                  }
+                  <div class="actions">
+                    <button mat-button matStepperPrevious type="button">{{ 'common.back' | t }}</button>
+                    <button mat-button type="button" (click)="skip()">{{ 'common.skip' | t }}</button>
+                    <button mat-flat-button type="button" [disabled]="saving()" (click)="saveWorklogAndNext()">
+                      {{ 'common.next' | t }}
+                    </button>
+                  </div>
+                </mat-step>
+              }
+
+              @case ('tasks') {
+                <mat-step [label]="'closing.step.tasks' | t" [completed]="day.tomorrowTasks.length > 0">
+                  <p>
+                    {{ 'closing.tasks.question' | t }}
+                    <span class="muted">
+                      ({{ 'closing.tasks.next' | t: { date: (isoToDate(nextDate()!) | date: 'EEEE d' : undefined : i18n.language()) ?? '' } }})
+                    </span>
+                  </p>
+                  <app-task-fields [titles]="tasks" />
+                  @if (tasks.getRawValue().length < recommendedTasks()) {
+                    <p class="hint warning">
+                      {{ 'tasks.belowRecommended' | t: { recommended: recommendedTasks(), count: tasks.getRawValue().length } }}
+                    </p>
+                  }
+                  @if (stepError(); as key) {
+                    <p class="error" role="alert">{{ key | t }}</p>
+                  }
+                  <div class="actions">
+                    <button mat-button matStepperPrevious type="button">{{ 'common.back' | t }}</button>
+                    <button mat-flat-button type="button" [disabled]="saving()" (click)="saveTasksAndNext()">
+                      {{ 'common.next' | t }}
+                    </button>
+                  </div>
+                </mat-step>
+              }
+
+              @case ('summary') {
+                <mat-step [label]="'closing.step.summary' | t">
+                  <dl class="summary">
+                    <div>
+                      <dt>{{ 'closing.summary.habits' | t }}</dt>
+                      <dd>{{ habitsDoneCount() }} / {{ day.habits.length }}</dd>
+                    </div>
+                    @if (showTasksStep()) {
+                      <div>
+                        <dt>{{ 'closing.summary.tasks' | t }}</dt>
+                        <dd>
+                          <ol>
+                            @for (task of day.tomorrowTasks; track task.position) {
+                              <li>{{ task.title }}</li>
+                            }
+                          </ol>
+                        </dd>
+                      </div>
+                    }
+                    @if (worklogEnabled()) {
+                      <div>
+                        <dt>{{ 'closing.summary.worklog' | t }}</dt>
+                        <dd>
+                          {{ (day.worklog ? 'closing.summary.worklogWritten' : 'closing.summary.worklogEmpty') | t }}
+                        </dd>
+                      </div>
+                    }
+                  </dl>
+                  @if (tasksWarnings().includes('BELOW_RECOMMENDED_TASKS')) {
+                    <p class="hint warning">
+                      {{ 'tasks.belowRecommended' | t: { recommended: recommendedTasks(), count: day.tomorrowTasks.length } }}
+                    </p>
+                  }
+                  @if (stepError(); as key) {
+                    <p class="error" role="alert">{{ key | t }}</p>
+                  }
+                  <div class="actions">
+                    <button mat-button matStepperPrevious type="button">{{ 'common.back' | t }}</button>
+                    <button mat-flat-button type="button" [disabled]="saving()" (click)="finish()">
+                      @if (saving()) {
+                        <mat-spinner diameter="18" />
+                      } @else {
+                        {{ (mode() === 'close' ? 'closing.close' : 'closing.finish') | t }}
+                      }
+                    </button>
+                  </div>
+                </mat-step>
+              }
+            }
+          }
+        </mat-stepper>
+      }
+    }
+  }
+</div>

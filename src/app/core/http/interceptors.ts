@@ -31,9 +31,12 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
       if (error.status === 401) {
         void auth.signOut();
       }
-      const body = (error.error ?? {}) as { code?: string; detail?: string; errors?: FieldError[] };
+      const body = (error.error ?? {}) as { code?: string; detail?: string; errors?: FieldError[] } & Record<
+        string,
+        unknown
+      >;
       const code = body.code ?? (error.status === 0 ? 'NETWORK_ERROR' : 'UNKNOWN');
-      return throwError(() => new ApiError(error.status, code, body.detail, body.errors ?? []));
+      return throwError(() => new ApiError(error.status, code, body.detail, body.errors ?? [], body));
     }),
   );
 };

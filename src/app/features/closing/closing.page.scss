@@ -1,0 +1,159 @@
+.narrow {
+  max-width: 720px;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--db-space-2);
+  padding: var(--db-space-4) 0;
+}
+
+.header {
+  margin-bottom: var(--db-space-2);
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+}
+
+.header p {
+  margin: 4px 0 0;
+  text-transform: capitalize;
+}
+
+.banner {
+  padding: 12px var(--db-space-2);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--db-radius);
+  color: var(--db-warning);
+}
+
+mat-stepper {
+  background: transparent;
+}
+
+.mark-all {
+  margin-bottom: var(--db-space-1);
+}
+
+.habit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.habit:last-of-type {
+  border-bottom: none;
+}
+
+.icon {
+  width: 24px;
+  text-align: center;
+}
+
+.grow {
+  flex: 1;
+}
+
+.done-toggle.mat-button-toggle-checked {
+  background: var(--db-success);
+  color: #fff;
+}
+
+.not-done-toggle.mat-button-toggle-checked {
+  background: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+}
+
+.worklog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-2);
+  padding-top: var(--db-space-1);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--db-space-1);
+  margin-top: var(--db-space-2);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+.hint {
+  font: var(--mat-sys-body-small);
+}
+
+.warning {
+  color: var(--db-warning);
+}
+
+.summary {
+  margin: 0;
+}
+
+.summary > div {
+  display: flex;
+  gap: var(--db-space-2);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.summary dt {
+  width: 180px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.summary dd {
+  margin: 0;
+  flex: 1;
+}
+
+.summary ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--db-space-1);
+  padding-top: 10vh;
+}
+
+.big-icon {
+  font-size: 56px;
+  width: 56px;
+  height: 56px;
+  color: var(--mat-sys-primary);
+}
+
+.notice {
+  color: var(--db-warning);
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.small {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.result a {
+  margin-top: var(--db-space-2);
+}

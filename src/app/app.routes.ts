@@ -24,6 +24,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
       },
       {
+        path: 'close',
+        loadComponent: () => import('./features/closing/closing.page').then((m) => m.ClosingPage),
+      },
+      {
+        path: 'days/:date/close',
+        loadComponent: () => import('./features/closing/closing.page').then((m) => m.ClosingPage),
+      },
+      {
         path: 'habits',
         loadComponent: () => import('./features/habits/habits.page').then((m) => m.HabitsPage),
       },

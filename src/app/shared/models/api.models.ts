@@ -115,3 +115,9 @@ export interface HabitEntry {
   habitId: string;
   done: boolean;
 }
+
+export interface TasksResult {
+  date: string;
+  items: DayTask[];
+  warnings: DayWarning[];
+}
