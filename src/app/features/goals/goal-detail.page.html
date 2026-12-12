@@ -1,0 +1,102 @@
+<div class="page narrow">
+  <a mat-button routerLink="/goals" class="back">
+    <mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon>
+    {{ 'goals.detail.back' | t }}
+  </a>
+
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="36" /></div>
+  } @else if (notFound()) {
+    <p class="center">{{ 'goals.detail.notFound' | t }}</p>
+  } @else if (goal(); as goal) {
+    <header class="header">
+      <div>
+        <span class="chip" [style.--horizon-color]="horizon()?.color ?? 'var(--mat-sys-outline)'">
+          {{ horizon()?.name }}
+        </span>
+        <span class="chip status">{{ statusKey(goal.status) | t }}</span>
+        <h1>{{ goal.title }}</h1>
+        @if (goal.targetDate) {
+          <p class="muted">
+            {{ 'goals.target' | t: { date: (isoToDate(goal.targetDate) | date: 'longDate' : undefined : i18n.language()) ?? '' } }}
+          </p>
+        }
+      </div>
+      <div class="header-actions">
+        @if (goal.status === 'ACTIVE') {
+          <button mat-flat-button (click)="openReview(goal)">
+            <mat-icon fontSet="material-symbols-outlined">rate_review</mat-icon>
+            {{ 'goals.detail.reviewNow' | t }}
+          </button>
+        }
+        <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'common.actions' | t">
+          <mat-icon fontSet="material-symbols-outlined">more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="edit(goal)">
+            <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+            <span>{{ 'common.edit' | t }}</span>
+          </button>
+          @if (goal.status === 'ACTIVE') {
+            <button mat-menu-item (click)="setStatus(goal, 'COMPLETED')">
+              <mat-icon fontSet="material-symbols-outlined">check_circle</mat-icon>
+              <span>{{ 'goals.complete' | t }}</span>
+            </button>
+            <button mat-menu-item (click)="setStatus(goal, 'ABANDONED')">
+              <mat-icon fontSet="material-symbols-outlined">block</mat-icon>
+              <span>{{ 'goals.abandon' | t }}</span>
+            </button>
+          } @else {
+            <button mat-menu-item (click)="setStatus(goal, 'ACTIVE')">
+              <mat-icon fontSet="material-symbols-outlined">replay</mat-icon>
+              <span>{{ 'goals.reactivate' | t }}</span>
+            </button>
+          }
+          <button mat-menu-item (click)="remove(goal)">
+            <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+            <span>{{ 'common.delete' | t }}</span>
+          </button>
+        </mat-menu>
+      </div>
+    </header>
+
+    <section class="progress">
+      <div class="progress-head">
+        <span>{{ 'goals.progress' | t: { value: goal.progress } }}</span>
+        @if (goal.metric; as metric) {
+          <span class="muted">
+            {{ 'goals.metricProgress' | t: { current: metric.current, target: metric.target, unit: metric.unit } }}
+          </span>
+        }
+      </div>
+      <mat-progress-bar mode="determinate" [value]="goal.progress" />
+    </section>
+
+    @if (goal.description) {
+      <p class="description">{{ goal.description }}</p>
+    }
+
+    <h2>{{ 'goals.detail.history' | t }}</h2>
+    @for (review of reviews(); track review.date) {
+      <article class="review">
+        <div class="review-head">
+          <strong>{{ isoToDate(review.date) | date: 'mediumDate' : undefined : i18n.language() }}</strong>
+          <span class="muted">{{ review.progress }} %</span>
+          @if (review.rating) {
+            <span class="stars" [attr.aria-label]="review.rating + ' / 5'">
+              @for (star of stars; track star) {
+                <mat-icon fontSet="material-symbols-outlined" [class.filled]="star <= review.rating">star</mat-icon>
+              }
+            </span>
+          }
+        </div>
+        <div class="bar" [style.width.%]="review.progress"></div>
+        @if (review.note) {
+          <p class="note">{{ review.note }}</p>
+        }
+      </article>
+    } @empty {
+      <p class="muted">{{ 'goals.detail.noReviews' | t }}</p>
+    }
+  }
+</div>

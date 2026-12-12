@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../auth/auth.service';
+import { I18nService } from '../i18n/i18n.service';
 import { ApiError, FieldError } from './api-error';
 
 const LOCAL_AUTH_PATH = '/local-auth/';
@@ -11,13 +12,14 @@ function isApiRequest(url: string): boolean {
   return url.startsWith(environment.apiUrl) && !url.includes(LOCAL_AUTH_PATH);
 }
 
-/** Adds the access token to API calls. */
+/** Adds the access token and the UI language to API calls. */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const token = inject(AuthService).accessToken();
+  const language = inject(I18nService).language();
   if (!token || !isApiRequest(request.url)) {
     return next(request);
   }
-  return next(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
+  return next(request.clone({ setHeaders: { Authorization: `Bearer ${token}`, 'Accept-Language': language } }));
 };
 
 /** Converts ProblemDetail responses into ApiError and signs out on 401. */

@@ -121,3 +121,81 @@ export interface TasksResult {
   items: DayTask[];
   warnings: DayWarning[];
 }
+
+export type ReviewUnit = 'WEEK' | 'MONTH';
+
+export interface ReviewEvery {
+  unit: ReviewUnit;
+  amount: number;
+}
+
+export interface Horizon {
+  id: string;
+  name: string;
+  reviewEvery: ReviewEvery;
+  color: string | null;
+  order: number;
+  nextReviewOn: string;
+  goalCount: number;
+  version: number;
+}
+
+export interface HorizonRequest {
+  name: string;
+  reviewEvery: ReviewEvery;
+  color: string | null;
+}
+
+export type GoalStatus = 'ACTIVE' | 'COMPLETED' | 'ABANDONED';
+
+export interface GoalMetric {
+  unit: string;
+  target: number;
+  current: number;
+}
+
+export interface Goal {
+  id: string;
+  title: string;
+  description: string | null;
+  horizonId: string;
+  targetDate: string | null;
+  status: GoalStatus;
+  metric: GoalMetric | null;
+  progress: number;
+  lastReview: { date: string; progress: number; rating: number | null } | null;
+  version: number;
+  createdAt: string;
+}
+
+export interface GoalRequest {
+  title: string;
+  description: string | null;
+  horizonId: string;
+  targetDate: string | null;
+  metric: GoalMetric | null;
+  version?: number;
+}
+
+export interface Review {
+  goalId: string;
+  date: string;
+  progress: number;
+  metricValue: number | null;
+  rating: number | null;
+  note: string | null;
+}
+
+export interface ReviewRequest {
+  progress: number | null;
+  metricValue: number | null;
+  rating: number | null;
+  note: string | null;
+}
+
+export interface PendingReview {
+  horizonId: string;
+  horizonName: string;
+  dueOn: string;
+  goals: { id: string; title: string; progress: number }[];
+}

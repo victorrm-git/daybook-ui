@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -36,6 +36,9 @@ import { ProfileStore } from '../profile/profile.store';
         </a>
         <a mat-button routerLink="/habits" routerLinkActive="active">
           {{ 'nav.habits' | t }}
+        </a>
+        <a mat-button routerLink="/goals" routerLinkActive="active">
+          {{ 'nav.goals' | t }}
         </a>
       </nav>
       <span class="spacer"></span>
@@ -104,11 +107,18 @@ import { ProfileStore } from '../profile/profile.store';
     }
   `,
 })
-export class Shell {
+export class Shell implements OnInit {
   protected readonly profile = inject(ProfileStore);
   protected readonly i18n = inject(I18nService);
   private readonly auth = inject(AuthService);
   protected readonly languages = SUPPORTED_LANGUAGES;
+
+  ngOnInit(): void {
+    // Pages opened directly (not Home) still need the profile for the alias in the top bar.
+    if (!this.profile.profile()) {
+      this.profile.load().catch(() => undefined);
+    }
+  }
 
   protected languageLabel(language: Language): TranslationKey {
     return `lang.${language}`;

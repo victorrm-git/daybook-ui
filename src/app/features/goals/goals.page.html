@@ -1,0 +1,87 @@
+<div class="page">
+  <header class="header">
+    <div>
+      <h1>{{ 'goals.title' | t }}</h1>
+      <p class="muted subtitle">{{ 'goals.subtitle' | t }}</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="openHorizons()">
+        <mat-icon fontSet="material-symbols-outlined">tune</mat-icon>
+        {{ 'goals.manageHorizons' | t }}
+      </button>
+      <button mat-flat-button (click)="openCreate()" [disabled]="horizons().length === 0">
+        <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+        {{ 'goals.new' | t }}
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="36" /></div>
+  } @else if (failed()) {
+    <div class="center">
+      <p>{{ 'error.generic' | t }}</p>
+      <button mat-stroked-button (click)="load()">{{ 'error.retry' | t }}</button>
+    </div>
+  } @else {
+    <mat-tab-group
+      [selectedIndex]="selectedIndex()"
+      (selectedIndexChange)="selectedIndex.set($event)"
+      mat-stretch-tabs="false"
+      animationDuration="0ms"
+    >
+      @for (horizon of horizons(); track horizon.id) {
+        <mat-tab [label]="horizon.name + ' (' + activeCount(horizon) + ')'"></mat-tab>
+      }
+    </mat-tab-group>
+
+    @if (selectedHorizon(); as horizon) {
+      <div class="horizon-info">
+        <span class="muted">
+          {{ reviewEveryKey(horizon) | t: { amount: horizon.reviewEvery.amount } }} ·
+          {{ 'goals.nextReview' | t: { date: (isoToDate(horizon.nextReviewOn) | date: 'mediumDate' : undefined : i18n.language()) ?? '' } }}
+        </span>
+        <mat-button-toggle-group
+          hideSingleSelectionIndicator
+          [value]="status()"
+          (change)="status.set($event.value)"
+        >
+          @for (option of statuses; track option) {
+            <mat-button-toggle [value]="option">{{ statusKey(option) | t }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      </div>
+
+      <div class="goals">
+        @for (goal of visibleGoals(); track goal.id) {
+          <a class="goal" [routerLink]="['/goals', goal.id]" [style.--horizon-color]="horizon.color ?? 'transparent'">
+            <div class="goal-head">
+              <span class="goal-title">{{ goal.title }}</span>
+              <span class="muted small-text">{{ goal.progress }} %</span>
+            </div>
+            <mat-progress-bar mode="determinate" [value]="goal.progress" />
+            <div class="goal-meta muted small-text">
+              @if (goal.metric; as metric) {
+                <span>{{ 'goals.metricProgress' | t: { current: metric.current, target: metric.target, unit: metric.unit } }}</span>
+              }
+              @if (goal.targetDate) {
+                <span>{{ 'goals.target' | t: { date: (isoToDate(goal.targetDate) | date: 'mediumDate' : undefined : i18n.language()) ?? '' } }}</span>
+              }
+              <span>
+                @if (goal.lastReview; as review) {
+                  {{ 'goals.lastReview' | t: { date: (isoToDate(review.date) | date: 'mediumDate' : undefined : i18n.language()) ?? '' } }}
+                } @else {
+                  {{ 'goals.neverReviewed' | t }}
+                }
+              </span>
+            </div>
+          </a>
+        } @empty {
+          <p class="muted empty">
+            {{ (status() === 'ACTIVE' ? 'goals.empty' : 'goals.emptyStatus') | t }}
+          </p>
+        }
+      </div>
+    }
+  }
+</div>

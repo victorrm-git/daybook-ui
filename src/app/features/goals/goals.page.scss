@@ -1,0 +1,87 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--db-space-2);
+  margin-bottom: var(--db-space-2);
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+}
+
+.subtitle {
+  margin: 4px 0 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--db-space-1);
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--db-space-2);
+  padding: var(--db-space-4) 0;
+}
+
+.horizon-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--db-space-1);
+  margin: var(--db-space-2) 0;
+}
+
+.goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--db-space-2);
+}
+
+.goal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-1);
+  padding: var(--db-space-2);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-top: 4px solid var(--horizon-color);
+  border-radius: var(--db-radius);
+  color: inherit;
+  text-decoration: none;
+}
+
+.goal:hover,
+.goal:focus-visible {
+  border-color: var(--mat-sys-primary);
+}
+
+.goal-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--db-space-1);
+}
+
+.goal-title {
+  font: var(--mat-sys-title-small);
+}
+
+.goal-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.small-text {
+  font: var(--mat-sys-body-small);
+}
+
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: var(--db-space-4) 0;
+}

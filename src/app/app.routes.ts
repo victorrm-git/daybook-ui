@@ -32,6 +32,18 @@ export const routes: Routes = [
         loadComponent: () => import('./features/closing/closing.page').then((m) => m.ClosingPage),
       },
       {
+        path: 'goals',
+        loadComponent: () => import('./features/goals/goals.page').then((m) => m.GoalsPage),
+      },
+      {
+        path: 'goals/:id',
+        loadComponent: () => import('./features/goals/goal-detail.page').then((m) => m.GoalDetailPage),
+      },
+      {
+        path: 'reviews/:horizonId',
+        loadComponent: () => import('./features/goals/review.page').then((m) => m.ReviewPage),
+      },
+      {
         path: 'habits',
         loadComponent: () => import('./features/habits/habits.page').then((m) => m.HabitsPage),
       },
