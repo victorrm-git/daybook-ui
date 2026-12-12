@@ -22,13 +22,18 @@
         @if (store.pending().length > 0) {
           <div class="banner warning" role="status">
             <mat-icon fontSet="material-symbols-outlined">event_busy</mat-icon>
-            <span>
+            <span class="grow">
               @if (store.pending().length === 1) {
                 {{ 'home.pendingOne' | t }}
               } @else {
                 {{ 'home.pending' | t: { count: store.pending().length } }}
               }
             </span>
+            @for (pending of store.pending(); track pending.date) {
+              <a mat-button [routerLink]="['/days', pending.date, 'close']">
+                {{ 'home.pendingAction' | t }} {{ asDate(pending.date) | date: 'EEE d' : undefined : i18n.language() }}
+              </a>
+            }
           </div>
         }
 
@@ -47,10 +52,10 @@
               </mat-chip>
             </mat-chip-set>
             @if (day.status === 'OPEN') {
-              <button mat-flat-button disabled [matTooltip]="'home.comingSoon' | t">
+              <a mat-flat-button routerLink="/close">
                 <mat-icon fontSet="material-symbols-outlined">bedtime</mat-icon>
                 {{ 'home.closeDay' | t }}
-              </button>
+              </a>
             }
           </div>
         </header>
@@ -83,10 +88,13 @@
               }
               @for (task of day.tasks; track task.position) {
                 <div class="row">
-                  <mat-icon fontSet="material-symbols-outlined" [class.done]="task.completed">
-                    {{ task.completed ? 'check_circle' : 'radio_button_unchecked' }}
-                  </mat-icon>
-                  <span [class.completed]="task.completed">{{ task.title }}</span>
+                  <mat-checkbox
+                    [checked]="task.completed"
+                    [disabled]="!day.editable"
+                    (change)="toggleTask(task.position, $event.checked)"
+                    [attr.aria-label]="'tasks.markCompleted' | t"
+                  />
+                  <span class="grow" [class.completed]="task.completed">{{ task.title }}</span>
                   @if (task.lateDefined) {
                     <mat-icon
                       fontSet="material-symbols-outlined"
@@ -98,6 +106,17 @@
                 </div>
               } @empty {
                 <p class="muted">{{ 'home.tasks.empty' | t }}</p>
+                @if (day.editable) {
+                  <button mat-stroked-button (click)="addTodayTasks(day.date)">
+                    <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+                    {{ 'tasks.addToday' | t }}
+                  </button>
+                }
+              }
+              @if (day.warnings.includes('BELOW_RECOMMENDED_TASKS') && day.tasks.length > 0) {
+                <p class="hint warning-text">
+                  {{ 'tasks.belowRecommended' | t: { recommended: store.profile()?.settings?.recommendedTasks ?? 3, count: day.tasks.length } }}
+                </p>
               }
             </mat-card-content>
           </mat-card>

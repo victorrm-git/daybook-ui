@@ -3,7 +3,7 @@ import { firstValueFrom, forkJoin } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
 import { TranslationKey } from '../../core/i18n/translations';
 import { ProfileStore } from '../../core/profile/profile.store';
-import { DayView, PendingDay } from '../../shared/models/api.models';
+import { DayView, PendingDay, TasksResult } from '../../shared/models/api.models';
 import { DaysApi } from './days.api';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -54,6 +54,34 @@ export class HomeStore {
     } catch (error) {
       this.daySignal.set(previous);
       return error instanceof ApiError && error.code === 'DAY_LOCKED' ? 'error.dayLocked' : 'home.habits.saveError';
+    }
+  }
+
+  /** Optimistically toggles a task of the shown day. Returns an error key or null. */
+  async completeTask(position: number, completed: boolean): Promise<TranslationKey | null> {
+    const previous = this.daySignal();
+    if (!previous || !previous.editable) {
+      return 'error.dayLocked';
+    }
+    this.daySignal.set({
+      ...previous,
+      tasks: previous.tasks.map((task) => (task.position === position ? { ...task, completed } : task)),
+    });
+    try {
+      await firstValueFrom(this.api.completeTask(previous.date, position, completed));
+      return null;
+    } catch {
+      this.daySignal.set(previous);
+      return 'tasks.saveError';
+    }
+  }
+
+  /** Applies tasks saved from the "add today's tasks" dialog. */
+  setTodayTasks(result: TasksResult): void {
+    const day = this.daySignal();
+    if (day) {
+      const warnings = Array.from(new Set([...day.warnings, ...result.warnings]));
+      this.daySignal.set({ ...day, tasks: result.items, warnings });
     }
   }
 
