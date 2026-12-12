@@ -69,3 +69,49 @@ export interface PendingDay {
 export interface ItemsResponse<T> {
   items: T[];
 }
+
+export type ScheduleType = 'DAILY' | 'WEEKDAYS' | 'CUSTOM';
+
+export type Weekday = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+
+export const WEEKDAYS: readonly Weekday[] = [
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+  'FRIDAY',
+  'SATURDAY',
+  'SUNDAY',
+];
+
+export interface HabitSchedule {
+  type: ScheduleType;
+  days: Weekday[];
+}
+
+export type HabitStatus = 'ACTIVE' | 'ARCHIVED';
+
+export interface Habit {
+  id: string;
+  name: string;
+  icon: string | null;
+  color: string | null;
+  schedule: HabitSchedule;
+  status: HabitStatus;
+  stats: { currentStreak: number; bestStreak: number; lastDoneOn: string | null };
+  version: number;
+  createdAt: string;
+}
+
+export interface HabitRequest {
+  name: string;
+  icon: string | null;
+  color: string | null;
+  schedule: HabitSchedule;
+  version?: number;
+}
+
+export interface HabitEntry {
+  habitId: string;
+  done: boolean;
+}

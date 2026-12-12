@@ -1,0 +1,86 @@
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-2);
+  min-width: min(440px, 80vw);
+}
+
+.full {
+  width: 100%;
+  margin-top: var(--db-space-1);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-1);
+}
+
+.label {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.icon-row,
+.color-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-option {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  border-radius: 10px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: transparent;
+  cursor: pointer;
+}
+
+.icon-option.selected {
+  border: 2px solid var(--mat-sys-primary);
+}
+
+.icon-input {
+  width: 72px;
+}
+
+.color-option {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  outline-offset: 2px;
+}
+
+.color-option.none {
+  background: transparent;
+  border: 1px dashed var(--mat-sys-outline);
+}
+
+.color-option.selected {
+  outline: 2px solid var(--mat-sys-primary);
+}
+
+.schedule {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--db-space-1);
+}
+
+.days {
+  flex-wrap: wrap;
+}
+
+.error {
+  color: var(--mat-sys-error);
+  margin: 0;
+}
+
+.hint {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+}

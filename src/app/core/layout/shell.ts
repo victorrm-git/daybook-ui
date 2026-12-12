@@ -34,6 +34,9 @@ import { ProfileStore } from '../profile/profile.store';
         <a mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
           {{ 'nav.home' | t }}
         </a>
+        <a mat-button routerLink="/habits" routerLinkActive="active">
+          {{ 'nav.habits' | t }}
+        </a>
       </nav>
       <span class="spacer"></span>
       <button mat-button [matMenuTriggerFor]="userMenu" class="user-button">
@@ -92,9 +95,11 @@ import { ProfileStore } from '../profile/profile.store';
       flex: 1;
     }
     @media (max-width: 599px) {
-      .alias,
-      .nav {
+      .alias {
         display: none;
+      }
+      .nav {
+        margin-left: 0;
       }
     }
   `,

@@ -23,6 +23,10 @@ export const routes: Routes = [
         pathMatch: 'full',
         loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
       },
+      {
+        path: 'habits',
+        loadComponent: () => import('./features/habits/habits.page').then((m) => m.HabitsPage),
+      },
     ],
   },
   {

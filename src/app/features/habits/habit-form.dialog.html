@@ -1,0 +1,99 @@
+<h2 mat-dialog-title>{{ (isEdit ? 'habits.form.editTitle' : 'habits.form.createTitle') | t }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>{{ 'habits.form.name' | t }}</mat-label>
+      <input matInput formControlName="name" cdkFocusInitial />
+      @if (errorKey(form.controls.name); as key) {
+        <mat-error>{{ key | t }}</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="section">
+      <span class="label">{{ 'habits.form.icon' | t }}</span>
+      <div class="icon-row">
+        @for (icon of icons; track icon) {
+          <button
+            type="button"
+            class="icon-option"
+            [class.selected]="form.controls.icon.value === icon"
+            (click)="selectIcon(icon)"
+            [attr.aria-pressed]="form.controls.icon.value === icon"
+          >
+            {{ icon }}
+          </button>
+        }
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="icon-input">
+          <input matInput formControlName="icon" [attr.aria-label]="'habits.form.icon' | t" />
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="section">
+      <span class="label">{{ 'habits.form.color' | t }}</span>
+      <div class="color-row">
+        <button
+          type="button"
+          class="color-option none"
+          [class.selected]="!form.controls.color.value"
+          (click)="selectColor('')"
+          [attr.aria-label]="'habits.form.noColor' | t"
+        ></button>
+        @for (color of colors; track color) {
+          <button
+            type="button"
+            class="color-option"
+            [style.background]="color"
+            [class.selected]="form.controls.color.value === color"
+            (click)="selectColor(color)"
+            [attr.aria-label]="color"
+          ></button>
+        }
+      </div>
+    </div>
+
+    <div class="section">
+      <span class="label">{{ 'habits.form.schedule' | t }}</span>
+      <mat-radio-group formControlName="scheduleType" class="schedule">
+        @for (type of scheduleTypes; track type) {
+          <mat-radio-button [value]="type">{{ scheduleLabel(type) | t }}</mat-radio-button>
+        }
+      </mat-radio-group>
+
+      @if (isCustom()) {
+        <mat-button-toggle-group
+          formControlName="days"
+          multiple
+          class="days"
+          [attr.aria-label]="'habits.form.days' | t"
+        >
+          @for (day of weekdays; track day) {
+            <mat-button-toggle [value]="day">{{ dayLabel(day) }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+        @if (daysMissing() && form.controls.days.touched) {
+          <p class="error">{{ 'habits.form.daysRequired' | t }}</p>
+        }
+      }
+      @if (isEdit) {
+        <p class="hint muted">{{ 'habits.form.scheduleHint' | t }}</p>
+      }
+    </div>
+
+    @if (formError(); as key) {
+      <p class="error" role="alert">{{ key | t }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | t }}</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <mat-spinner diameter="18" />
+      } @else {
+        {{ 'common.save' | t }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

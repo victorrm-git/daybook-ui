@@ -1,0 +1,84 @@
+<div class="page">
+  <header class="header">
+    <div>
+      <h1>{{ 'habits.title' | t }}</h1>
+      <p class="muted subtitle">{{ 'habits.subtitle' | t }}</p>
+    </div>
+    <button mat-flat-button (click)="openCreate()">
+      <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+      {{ 'habits.new' | t }}
+    </button>
+  </header>
+
+  <mat-button-toggle-group
+    class="tabs"
+    hideSingleSelectionIndicator
+    [value]="tab()"
+    (change)="tab.set($event.value)"
+  >
+    <mat-button-toggle value="ACTIVE">{{ 'habits.tab.active' | t }}</mat-button-toggle>
+    <mat-button-toggle value="ARCHIVED">{{ 'habits.tab.archived' | t }}</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="36" /></div>
+  } @else if (failed()) {
+    <div class="center">
+      <p>{{ 'error.generic' | t }}</p>
+      <button mat-stroked-button (click)="load()">{{ 'error.retry' | t }}</button>
+    </div>
+  } @else {
+    @for (habit of visibleHabits(); track habit.id) {
+      <div class="habit" [style.--habit-color]="habit.color ?? 'transparent'">
+        <span class="icon" aria-hidden="true">{{ habit.icon ?? '•' }}</span>
+        <div class="info">
+          <span class="name">{{ habit.name }}</span>
+          <span class="muted meta">{{ scheduleSummary(habit) }}</span>
+        </div>
+        @if (habit.status === 'ACTIVE') {
+          <span class="streak muted">
+            <mat-icon fontSet="material-symbols-outlined" class="small">local_fire_department</mat-icon>
+            {{ habit.stats.currentStreak }}
+            <span class="best">· {{ 'habits.bestStreak' | t: { count: habit.stats.bestStreak } }}</span>
+          </span>
+        }
+        <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'common.actions' | t">
+          <mat-icon fontSet="material-symbols-outlined">more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="openEdit(habit)">
+            <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+            <span>{{ 'common.edit' | t }}</span>
+          </button>
+          @if (habit.status === 'ACTIVE') {
+            <button mat-menu-item (click)="archive(habit)">
+              <mat-icon fontSet="material-symbols-outlined">archive</mat-icon>
+              <span>{{ 'habits.archive' | t }}</span>
+            </button>
+          } @else {
+            <button mat-menu-item (click)="unarchive(habit)">
+              <mat-icon fontSet="material-symbols-outlined">unarchive</mat-icon>
+              <span>{{ 'habits.unarchive' | t }}</span>
+            </button>
+          }
+        </mat-menu>
+      </div>
+    } @empty {
+      @if (tab() === 'ACTIVE') {
+        <div class="empty">
+          <h2>{{ 'habits.empty.title' | t }}</h2>
+          <p class="muted">{{ 'habits.empty.text' | t }}</p>
+          <div class="suggestions">
+            @for (suggestion of suggestions; track suggestion.key) {
+              <button mat-stroked-button (click)="openCreate(suggestion)">
+                {{ suggestion.icon }} {{ suggestion.key | t }}
+              </button>
+            }
+          </div>
+        </div>
+      } @else {
+        <p class="muted empty">{{ 'habits.empty.archived' | t }}</p>
+      }
+    }
+  }
+</div>
