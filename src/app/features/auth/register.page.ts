@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -135,17 +135,28 @@ type Step = 'details' | 'confirm';
             {{ 'auth.register.confirmSubmit' | t }}
           </button>
         </form>
+        <p class="switch muted">
+          @if (resent()) {
+            {{ 'auth.register.resent' | t }}
+          } @else {
+            <button mat-button type="button" (click)="resend()">{{ 'auth.register.resend' | t }}</button>
+          }
+        </p>
       }
     </section>
   `,
 })
-export class RegisterPage {
+export class RegisterPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder).nonNullable;
 
+  /** Email of an unconfirmed account coming from the login page (query string). */
+  readonly confirmEmail = input<string>();
+
   protected readonly errorKey = errorKey;
   protected readonly step = signal<Step>('details');
+  protected readonly resent = signal(false);
   protected readonly submitting = signal(false);
   protected readonly formError = signal<TranslationKey | null>(null);
 
@@ -164,6 +175,24 @@ export class RegisterPage {
   protected readonly confirmForm = this.fb.group({
     code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
+
+  ngOnInit(): void {
+    const email = this.confirmEmail();
+    if (email) {
+      this.form.controls.email.setValue(email);
+      this.step.set('confirm');
+    }
+  }
+
+  protected async resend(): Promise<void> {
+    this.formError.set(null);
+    try {
+      await this.auth.resendSignUpCode(this.form.controls.email.value);
+      this.resent.set(true);
+    } catch {
+      this.formError.set('error.generic');
+    }
+  }
 
   protected async submit(): Promise<void> {
     this.form.markAllAsTouched();
@@ -200,9 +229,16 @@ export class RegisterPage {
     this.formError.set(null);
     try {
       await this.auth.confirmSignUp(this.form.controls.email.value, this.confirmForm.controls.code.value);
-      await this.signInAndGoHome();
-    } catch {
-      this.formError.set('error.generic');
+      if (this.form.controls.password.value) {
+        await this.signInAndGoHome();
+      } else {
+        // Came from the login page: the password is not known here.
+        await this.router.navigate(['/login'], { queryParams: { confirmed: 'true' } });
+      }
+    } catch (error) {
+      this.formError.set(
+        error instanceof AuthError && error.code === 'INVALID_CODE' ? 'auth.register.invalidCode' : 'error.generic',
+      );
     } finally {
       this.submitting.set(false);
     }

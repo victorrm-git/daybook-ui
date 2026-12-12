@@ -20,7 +20,7 @@ export interface Session {
 
 export class AuthError extends Error {
   constructor(
-    readonly code: 'INVALID_CREDENTIALS' | 'EMAIL_TAKEN' | 'INVALID_CODE' | 'UNKNOWN',
+    readonly code: 'INVALID_CREDENTIALS' | 'EMAIL_TAKEN' | 'INVALID_CODE' | 'USER_NOT_CONFIRMED' | 'UNKNOWN',
     message?: string,
   ) {
     super(message ?? code);
@@ -34,6 +34,8 @@ export class AuthError extends Error {
 export abstract class AuthProvider {
   abstract signUp(request: SignUpRequest): Promise<SignUpResult>;
   abstract confirmSignUp(email: string, code: string): Promise<void>;
+  /** Sends the verification code again. No-op for providers without verification. */
+  async resendSignUpCode(_email: string): Promise<void> {}
   abstract signIn(email: string, password: string): Promise<Session>;
   abstract signOut(): Promise<void>;
   /** Restores a stored session if it is still valid. */

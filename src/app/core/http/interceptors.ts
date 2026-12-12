@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, throwError } from 'rxjs';
+import { catchError, from, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../auth/auth.service';
 import { I18nService } from '../i18n/i18n.service';
@@ -12,14 +12,22 @@ function isApiRequest(url: string): boolean {
   return url.startsWith(environment.apiUrl) && !url.includes(LOCAL_AUTH_PATH);
 }
 
-/** Adds the access token and the UI language to API calls. */
+/** Adds the access token (refreshed if needed) and the UI language to API calls. */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  const token = inject(AuthService).accessToken();
-  const language = inject(I18nService).language();
-  if (!token || !isApiRequest(request.url)) {
+  if (!isApiRequest(request.url)) {
     return next(request);
   }
-  return next(request.clone({ setHeaders: { Authorization: `Bearer ${token}`, 'Accept-Language': language } }));
+  const auth = inject(AuthService);
+  const language = inject(I18nService).language();
+  return from(auth.getAccessToken()).pipe(
+    switchMap((token) =>
+      next(
+        token
+          ? request.clone({ setHeaders: { Authorization: `Bearer ${token}`, 'Accept-Language': language } })
+          : request,
+      ),
+    ),
+  );
 };
 
 /** Converts ProblemDetail responses into ApiError and signs out on 401. */

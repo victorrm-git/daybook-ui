@@ -24,9 +24,16 @@ export class AuthService {
     }
   }
 
-  accessToken(): string | null {
+  /** Valid access token, refreshing it through the provider when needed. */
+  async getAccessToken(): Promise<string | null> {
     const current = this.session();
-    return current && current.expiresAt > Date.now() ? current.accessToken : null;
+    // Reuse the token while it has more than a minute left.
+    if (current && current.expiresAt - Date.now() > 60_000) {
+      return current.accessToken;
+    }
+    const refreshed = await this.provider.currentSession();
+    this.session.set(refreshed);
+    return refreshed?.accessToken ?? null;
   }
 
   signUp(request: SignUpRequest): Promise<SignUpResult> {
@@ -35,6 +42,10 @@ export class AuthService {
 
   confirmSignUp(email: string, code: string): Promise<void> {
     return this.provider.confirmSignUp(email, code);
+  }
+
+  resendSignUpCode(email: string): Promise<void> {
+    return this.provider.resendSignUpCode(email);
   }
 
   async signIn(email: string, password: string): Promise<void> {

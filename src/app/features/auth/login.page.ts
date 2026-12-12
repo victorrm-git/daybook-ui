@@ -35,6 +35,9 @@ import { errorKey } from './auth-forms';
       <h1>{{ 'auth.login.title' | t }}</h1>
       <p class="subtitle muted">{{ 'auth.login.subtitle' | t }}</p>
 
+      @if (confirmed() === 'true') {
+        <p class="info" role="status">{{ 'auth.login.confirmed' | t }}</p>
+      }
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'auth.email' | t }}</mat-label>
@@ -94,6 +97,8 @@ export class LoginPage {
 
   /** Bound from the query string by withComponentInputBinding(). */
   readonly returnUrl = input<string>();
+  /** Set to "true" after confirming a pending account (query string). */
+  readonly confirmed = input<string>();
 
   protected readonly errorKey = errorKey;
   protected readonly showPassword = signal(false);
@@ -117,6 +122,11 @@ export class LoginPage {
       await this.auth.signIn(email, password);
       await this.router.navigateByUrl(this.safeReturnUrl());
     } catch (error) {
+      if (error instanceof AuthError && error.code === 'USER_NOT_CONFIRMED') {
+        // The account exists but the email code was never entered: go to the confirmation step.
+        await this.router.navigate(['/register'], { queryParams: { confirmEmail: email } });
+        return;
+      }
       this.formError.set(
         error instanceof AuthError && error.code === 'INVALID_CREDENTIALS'
           ? 'auth.login.invalidCredentials'
