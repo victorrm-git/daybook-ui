@@ -20,7 +20,7 @@ export interface Session {
 
 export class AuthError extends Error {
   constructor(
-    readonly code: 'INVALID_CREDENTIALS' | 'EMAIL_TAKEN' | 'INVALID_CODE' | 'USER_NOT_CONFIRMED' | 'UNKNOWN',
+    readonly code: 'INVALID_CREDENTIALS' | 'EMAIL_TAKEN' | 'INVALID_CODE' | 'USER_NOT_CONFIRMED' | 'NOT_ALLOWED' | 'UNKNOWN',
     message?: string,
   ) {
     super(message ?? code);

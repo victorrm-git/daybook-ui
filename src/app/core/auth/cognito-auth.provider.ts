@@ -111,6 +111,11 @@ function toAuthError(error: unknown): AuthError {
     return error;
   }
   const name = (error as { name?: string })?.name ?? '';
+  const message = (error as { message?: string })?.message ?? '';
+  // Thrown by the access-allowlist / pre token generation Lambdas (closed list of users).
+  if (message.includes('EMAIL_NOT_ALLOWED')) {
+    return new AuthError('NOT_ALLOWED');
+  }
   switch (name) {
     case 'UsernameExistsException':
       return new AuthError('EMAIL_TAKEN');

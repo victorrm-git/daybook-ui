@@ -127,10 +127,13 @@ export class LoginPage {
         await this.router.navigate(['/register'], { queryParams: { confirmEmail: email } });
         return;
       }
+      const code = error instanceof AuthError ? error.code : 'UNKNOWN';
       this.formError.set(
-        error instanceof AuthError && error.code === 'INVALID_CREDENTIALS'
+        code === 'INVALID_CREDENTIALS'
           ? 'auth.login.invalidCredentials'
-          : 'error.generic',
+          : code === 'NOT_ALLOWED'
+            ? 'auth.notAllowed'
+            : 'error.generic',
       );
     } finally {
       this.submitting.set(false);

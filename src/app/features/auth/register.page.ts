@@ -210,10 +210,13 @@ export class RegisterPage implements OnInit {
         await this.signInAndGoHome();
       }
     } catch (error) {
+      const code = error instanceof AuthError ? error.code : 'UNKNOWN';
       this.formError.set(
-        error instanceof AuthError && error.code === 'EMAIL_TAKEN'
+        code === 'EMAIL_TAKEN'
           ? 'auth.register.emailTaken'
-          : 'error.generic',
+          : code === 'NOT_ALLOWED'
+            ? 'auth.notAllowed'
+            : 'error.generic',
       );
     } finally {
       this.submitting.set(false);
@@ -236,8 +239,13 @@ export class RegisterPage implements OnInit {
         await this.router.navigate(['/login'], { queryParams: { confirmed: 'true' } });
       }
     } catch (error) {
+      const code = error instanceof AuthError ? error.code : 'UNKNOWN';
       this.formError.set(
-        error instanceof AuthError && error.code === 'INVALID_CODE' ? 'auth.register.invalidCode' : 'error.generic',
+        code === 'INVALID_CODE'
+          ? 'auth.register.invalidCode'
+          : code === 'NOT_ALLOWED'
+            ? 'auth.notAllowed'
+            : 'error.generic',
       );
     } finally {
       this.submitting.set(false);
