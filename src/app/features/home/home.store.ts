@@ -34,10 +34,6 @@ export class HomeStore {
     return day !== null && day.habits.length === 0 && day.tasks.length === 0;
   });
 
-  readonly previousDayNotClosed = computed(
-    () => this.daySignal()?.warnings.includes('PREVIOUS_DAY_NOT_CLOSED') ?? false,
-  );
-
   /**
    * Marks a habit for the shown day. Optimistic: the UI changes at once and is reverted if the
    * API fails. Returns the translation key of the error, or null on success.

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -7,7 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatStepper, MatStepperModule } from '@angular/material/stepper';
+import { MatStepper, MatStepperIntl, MatStepperModule } from '@angular/material/stepper';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
@@ -25,9 +25,9 @@ type Step = 'habits' | 'worklog' | 'tasks' | 'summary';
 type Result = 'closed' | 'corrected' | null;
 
 /**
- * Nightly wizard: habits → done & learned → tomorrow's tasks → summary.
+ * Optional nightly wizard, where every step can be left empty: habits → done & learned → tomorrow's tasks → summary.
  * Each step is saved when moving forward, so nothing is lost if the tab is closed.
- * The same page completes past days inside the correction window.
+ * The same page edits closed days inside the correction window.
  */
 @Component({
   selector: 'app-closing-page',
@@ -113,6 +113,15 @@ export class ClosingPage implements OnInit {
   );
   protected readonly recommendedTasks = computed(() => this.profile()?.settings.recommendedTasks ?? 3);
 
+  constructor() {
+    const stepperIntl = inject(MatStepperIntl);
+    effect(() => {
+      this.i18n.language();
+      stepperIntl.optionalLabel = this.i18n.translate('closing.optional');
+      stepperIntl.changes.next();
+    });
+  }
+
   async ngOnInit(): Promise<void> {
     await this.load();
   }
@@ -144,13 +153,12 @@ export class ClosingPage implements OnInit {
   }
 
   protected async saveHabitsAndNext(): Promise<void> {
-    if (!this.allHabitsMarked()) {
-      this.stepError.set('closing.habits.allRequired');
-      return;
-    }
     const day = this.day()!;
     const changed: HabitEntry[] = day.habits
-      .filter((habit) => this.habitMarks()[habit.habitId] !== habit.done)
+      .filter((habit) => {
+        const mark = this.habitMarks()[habit.habitId];
+        return mark !== null && mark !== habit.done;
+      })
       .map((habit) => ({ habitId: habit.habitId, done: this.habitMarks()[habit.habitId] as boolean }));
     await this.run(async () => {
       if (changed.length > 0) {
@@ -218,16 +226,6 @@ export class ClosingPage implements OnInit {
 
   private async handleCloseError(error: unknown): Promise<void> {
     const code = error instanceof ApiError ? error.code : '';
-    if (code === 'CLOSE_INCOMPLETE') {
-      const missing = ((error as ApiError).extra['missing'] as string[] | undefined) ?? [];
-      this.stepError.set('closing.incomplete');
-      const target: Step = missing.includes('HABITS') ? 'habits' : 'tasks';
-      const index = this.steps().indexOf(target);
-      if (index >= 0 && this.stepper()) {
-        this.stepper()!.selectedIndex = index;
-      }
-      return;
-    }
     if (code === 'DAY_NOT_OPEN') {
       this.notice.set('closing.autoClosed');
       this.applyDay(await firstValueFrom(this.api.day(this.day()!.date)));

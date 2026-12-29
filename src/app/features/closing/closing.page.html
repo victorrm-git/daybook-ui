@@ -18,7 +18,11 @@
         }
         @if (result === 'closed') {
           <h1>{{ 'closing.closed.title' | t }}</h1>
-          <p class="muted">{{ 'closing.closed.text' | t: { count: day.tomorrowTasks.length } }}</p>
+          @if (day.tomorrowTasks.length > 0) {
+            <p class="muted">{{ 'closing.closed.text' | t: { count: day.tomorrowTasks.length } }}</p>
+          } @else {
+            <p class="muted">{{ 'closing.closed.textNoTasks' | t }}</p>
+          }
         } @else {
           <h1>{{ 'closing.corrected.title' | t }}</h1>
           <p class="muted">{{ 'closing.corrected.text' | t }}</p>
@@ -57,7 +61,7 @@
           @for (step of steps(); track step) {
             @switch (step) {
               @case ('habits') {
-                <mat-step [label]="'closing.step.habits' | t" [completed]="allHabitsMarked()">
+                <mat-step [label]="'closing.step.habits' | t" [optional]="true" [completed]="allHabitsMarked()">
                   <p>{{ 'closing.habits.question' | t }}</p>
                   @if (day.habits.length > 0) {
                     <button mat-button type="button" class="mark-all" (click)="markAllDone()">
@@ -125,7 +129,7 @@
               }
 
               @case ('tasks') {
-                <mat-step [label]="'closing.step.tasks' | t" [completed]="day.tomorrowTasks.length > 0">
+                <mat-step [label]="'closing.step.tasks' | t" [optional]="true" [completed]="day.tomorrowTasks.length > 0">
                   <p>
                     {{ 'closing.tasks.question' | t }}
                     <span class="muted">
@@ -143,6 +147,7 @@
                   }
                   <div class="actions">
                     <button mat-button matStepperPrevious type="button">{{ 'common.back' | t }}</button>
+                    <button mat-button type="button" (click)="skip()">{{ 'common.skip' | t }}</button>
                     <button mat-flat-button type="button" [disabled]="saving()" (click)="saveTasksAndNext()">
                       {{ 'common.next' | t }}
                     </button>

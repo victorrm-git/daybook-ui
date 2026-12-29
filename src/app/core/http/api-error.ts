@@ -10,7 +10,7 @@ export class ApiError extends Error {
     readonly code: string,
     readonly detail?: string,
     readonly errors: FieldError[] = [],
-    /** Extra ProblemDetail fields, e.g. `missing` for CLOSE_INCOMPLETE. */
+    /** Extra ProblemDetail fields, if the API sends any. */
     readonly extra: Record<string, unknown> = {},
   ) {
     super(detail ?? code);
