@@ -1,0 +1,148 @@
+.board-page {
+  max-width: 1200px;
+}
+
+.header {
+  margin-bottom: var(--db-space-2);
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+}
+
+.subtitle {
+  margin: 4px 0 0;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--db-space-2);
+  padding: var(--db-space-4) 0;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--db-space-2);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-1);
+  padding: 12px;
+  border-radius: var(--db-radius);
+  background: var(--mat-sys-surface-container);
+}
+
+h2 {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+  font: var(--mat-sys-title-small);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-1);
+  min-height: 56px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--mat-sys-primary);
+  outline: none;
+}
+
+.card-title {
+  font: var(--mat-sys-title-small);
+}
+
+.card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  font: var(--mat-sys-body-small);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font: var(--mat-sys-label-medium);
+}
+
+.card-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.card-meta mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.overdue {
+  color: var(--mat-sys-error);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--db-space-2) 0;
+  text-align: center;
+}
+
+.cdk-drop-list-dragging .empty {
+  display: none;
+}
+
+.add {
+  align-self: flex-start;
+}
+
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-1);
+}
+
+.cdk-drag-preview {
+  box-shadow: var(--mat-sys-level3);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.4;
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging .card:not(.cdk-drag-placeholder) {
+  transition: transform 200ms ease;
+}
+
+@media (max-width: 767px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

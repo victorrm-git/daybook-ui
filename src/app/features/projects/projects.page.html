@@ -1,0 +1,115 @@
+<div class="page board-page">
+  <header class="header">
+    <h1>{{ 'projects.title' | t }}</h1>
+    <p class="muted subtitle">{{ 'projects.subtitle' | t }}</p>
+  </header>
+
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="36" /></div>
+  } @else if (failed()) {
+    <div class="center">
+      <p>{{ 'error.generic' | t }}</p>
+      <button mat-stroked-button (click)="load()">{{ 'error.retry' | t }}</button>
+    </div>
+  } @else {
+    <div class="board" cdkDropListGroup>
+      @for (column of columns(); track column.status) {
+        <section class="column" [attr.aria-label]="statusKey(column.status) | t">
+          <h2>
+            {{ statusKey(column.status) | t }}
+            <span class="muted">{{ column.projects.length }}</span>
+          </h2>
+
+          <div
+            class="cards"
+            cdkDropList
+            [cdkDropListData]="column.status"
+            (cdkDropListDropped)="drop($event)"
+          >
+            @for (project of column.projects; track project.id) {
+              <div
+                class="card"
+                role="button"
+                tabindex="0"
+                cdkDrag
+                [cdkDragData]="project"
+                [cdkDragStartDelay]="{ touch: 200, mouse: 0 }"
+                (click)="open(project)"
+                (keydown.enter)="open(project)"
+                (keydown.space)="$event.preventDefault(); open(project)"
+              >
+                <span class="card-title">{{ project.title }}</span>
+                @if (project.description) {
+                  <span class="card-description muted">{{ project.description }}</span>
+                }
+                @if (project.dueDate || project.tasks.length || project.commentCount) {
+                  <span class="card-meta muted">
+                    @if (project.dueDate; as dueDate) {
+                      @let date =
+                        (isoToDate(dueDate) | date: 'd MMM y' : undefined : i18n.language()) ?? '';
+                      @let dueLabel =
+                        (overdue(project) ? 'projects.overdue' : 'projects.due') | t: { date };
+                      <span
+                        [class.overdue]="overdue(project)"
+                        role="img"
+                        [title]="dueLabel"
+                        [attr.aria-label]="dueLabel"
+                      >
+                        <mat-icon fontSet="material-symbols-outlined">schedule</mat-icon>{{ date }}
+                      </span>
+                    }
+                    @if (project.tasks.length; as total) {
+                      @let tasksLabel =
+                        'projects.tasksDone' | t: { done: doneTasks(project), total };
+                      <span role="img" [title]="tasksLabel" [attr.aria-label]="tasksLabel">
+                        <mat-icon fontSet="material-symbols-outlined">check_box</mat-icon
+                        >{{ doneTasks(project) }}/{{ total }}
+                      </span>
+                    }
+                    @if (project.commentCount; as count) {
+                      @let commentsLabel = 'projects.commentCount' | t: { count };
+                      <span role="img" [title]="commentsLabel" [attr.aria-label]="commentsLabel">
+                        <mat-icon fontSet="material-symbols-outlined">chat_bubble</mat-icon
+                        >{{ count }}
+                      </span>
+                    }
+                  </span>
+                }
+              </div>
+            } @empty {
+              <p class="empty muted">{{ 'projects.empty' | t }}</p>
+            }
+          </div>
+
+          @if (addingTo() === column.status) {
+            <form class="add-form" (submit)="$event.preventDefault(); create(column.status, title)">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'projects.name' | t }}</mat-label>
+                <input
+                  matInput
+                  #title
+                  maxlength="100"
+                  autocomplete="off"
+                  (keydown.escape)="addingTo.set(null)"
+                />
+              </mat-form-field>
+              <div>
+                <button mat-flat-button type="submit" [disabled]="creating()">
+                  {{ 'common.add' | t }}
+                </button>
+                <button mat-button type="button" (click)="addingTo.set(null)">
+                  {{ 'common.close' | t }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <button mat-button class="add" (click)="startAdding(column.status)">
+              <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+              {{ 'projects.add' | t }}
+            </button>
+          }
+        </section>
+      }
+    </div>
+  }
+</div>

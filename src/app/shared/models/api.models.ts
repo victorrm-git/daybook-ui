@@ -200,6 +200,38 @@ export interface PendingReview {
   goals: { id: string; title: string; progress: number }[];
 }
 
+export type ProjectStatus = 'TODO' | 'IN_PROGRESS' | 'DONE';
+
+export interface ProjectTask {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  description: string | null;
+  status: ProjectStatus;
+  dueDate: string | null;
+  tasks: ProjectTask[];
+  commentCount: number;
+  version: number;
+  createdAt: string;
+}
+
+export interface ProjectDetailsRequest {
+  title: string;
+  description: string | null;
+  dueDate: string | null;
+}
+
+export interface ProjectComment {
+  id: string;
+  text: string;
+  createdAt: string;
+}
+
 export interface WorklogEntry {
   date: string;
   done: string;

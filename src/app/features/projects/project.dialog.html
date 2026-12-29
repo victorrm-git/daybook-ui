@@ -1,0 +1,150 @@
+<div class="title-bar">
+  <h2 mat-dialog-title>{{ project().title }}</h2>
+  <button
+    mat-icon-button
+    (click)="remove()"
+    [title]="'projects.delete' | t"
+    [attr.aria-label]="'projects.delete' | t"
+  >
+    <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    (click)="close()"
+    [title]="'common.close' | t"
+    [attr.aria-label]="'common.close' | t"
+  >
+    <mat-icon fontSet="material-symbols-outlined">close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content>
+  <form class="details" [formGroup]="form" (submit)="$event.preventDefault(); titleBlur()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'projects.field.title' | t }}</mat-label>
+      <input
+        matInput
+        formControlName="title"
+        maxlength="100"
+        autocomplete="off"
+        (blur)="titleBlur()"
+      />
+    </mat-form-field>
+    <div class="row">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'projects.field.status' | t }}</mat-label>
+        <mat-select [value]="project().status" (selectionChange)="move($event)">
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{ statusKey(status) | t }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'projects.field.dueDate' | t }}</mat-label>
+        <input
+          matInput
+          type="date"
+          max="9999-12-31"
+          formControlName="dueDate"
+          (blur)="saveDetails()"
+        />
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'projects.field.description' | t }}</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="3"
+        cdkAutosizeMaxRows="12"
+        maxlength="4000"
+        (blur)="saveDetails()"
+      ></textarea>
+    </mat-form-field>
+  </form>
+
+  <section>
+    <h3>
+      {{ 'projects.tasks.title' | t }}
+      @if (project().tasks.length; as total) {
+        <span class="muted">{{ doneTasks() }}/{{ total }}</span>
+      }
+    </h3>
+    @if (project().tasks.length) {
+      <mat-progress-bar
+        mode="determinate"
+        [value]="progress()"
+        [attr.aria-label]="'projects.tasks.title' | t"
+      />
+    }
+    @for (task of project().tasks; track task.id) {
+      <div class="task" [class.done]="task.done">
+        <mat-checkbox
+          [checked]="task.done"
+          (change)="toggleTask(task, $event)"
+          [aria-label]="'projects.tasks.done' | t: { name: task.title }"
+        />
+        <input
+          #name
+          [value]="task.title"
+          maxlength="200"
+          autocomplete="off"
+          [attr.aria-label]="'projects.tasks.name' | t"
+          (blur)="renameTask(task, name)"
+          (keydown.enter)="name.blur()"
+        />
+        <button
+          mat-icon-button
+          (click)="deleteTask(task)"
+          [title]="'common.delete' | t"
+          [attr.aria-label]="'projects.tasks.delete' | t: { name: task.title }"
+        >
+          <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+        </button>
+      </div>
+    }
+    <form class="add" (submit)="$event.preventDefault(); addTask(newTask)">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'projects.tasks.add' | t }}</mat-label>
+        <input matInput #newTask maxlength="200" autocomplete="off" />
+      </mat-form-field>
+      <button mat-stroked-button type="submit">{{ 'common.add' | t }}</button>
+    </form>
+  </section>
+
+  <section>
+    <h3>{{ 'projects.comments.title' | t }}</h3>
+    <form class="add" (submit)="$event.preventDefault(); addComment(newComment)">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'projects.comments.add' | t }}</mat-label>
+        <textarea matInput #newComment rows="2" maxlength="2000"></textarea>
+      </mat-form-field>
+      <button mat-stroked-button type="submit" [disabled]="sending()">
+        {{ 'projects.comments.send' | t }}
+      </button>
+    </form>
+    @for (comment of comments(); track comment.id) {
+      <article class="comment">
+        <div>
+          <span class="muted date">{{
+            comment.createdAt | date: 'd MMM y, HH:mm' : undefined : i18n.language()
+          }}</span>
+          <p>{{ comment.text }}</p>
+        </div>
+        <button
+          mat-icon-button
+          (click)="deleteComment(comment)"
+          [title]="'common.delete' | t"
+          [attr.aria-label]="'projects.comments.delete' | t"
+        >
+          <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+        </button>
+      </article>
+    } @empty {
+      @if (commentsLoaded()) {
+        <p class="muted">{{ 'projects.comments.empty' | t }}</p>
+      }
+    }
+  </section>
+</mat-dialog-content>
