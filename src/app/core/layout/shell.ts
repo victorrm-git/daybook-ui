@@ -40,6 +40,9 @@ import { ProfileStore } from '../profile/profile.store';
         <a mat-button routerLink="/goals" routerLinkActive="active">
           {{ 'nav.goals' | t }}
         </a>
+        <a mat-button routerLink="/projects" routerLinkActive="active">
+          {{ 'nav.projects' | t }}
+        </a>
         @if (profile.profile()?.settings?.worklogEnabled) {
           <a mat-button routerLink="/worklog" routerLinkActive="active" class="optional">
             {{ 'nav.worklog' | t }}
@@ -111,8 +114,25 @@ import { ProfileStore } from '../profile/profile.store';
       .optional {
         display: none;
       }
+      .brand span {
+        display: none;
+      }
       .nav {
+        display: flex;
         margin-left: 0;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .nav a {
+        flex-shrink: 0;
+        min-width: 0;
+        padding: 0 8px;
+      }
+      .user-button {
+        flex-shrink: 0;
+        min-width: 0;
+        padding: 0 8px;
       }
     }
   `,

@@ -30,7 +30,7 @@ npm start        # http://localhost:4200, /api is proxied to http://localhost:80
 src/app
 ├── core          auth, http interceptors, i18n, layout, profile
 ├── shared        API models
-└── features      auth (login, register), home, not-found
+└── features      auth (login, register), closing, goals, habits, home, projects, settings, worklog, not-found
 ```
 
 ## Authentication

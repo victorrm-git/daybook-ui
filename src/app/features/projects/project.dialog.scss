@@ -1,0 +1,106 @@
+.title-bar {
+  display: flex;
+  align-items: center;
+  padding-right: var(--db-space-1);
+}
+
+.title-bar h2 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-3);
+  // Room for the floating label of the first field.
+  padding-top: 8px !important;
+}
+
+.details,
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--db-space-2);
+}
+
+section {
+  gap: var(--db-space-1);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--db-space-2);
+}
+
+.row > * {
+  flex: 1;
+  min-width: 160px;
+}
+
+h3 {
+  display: flex;
+  justify-content: space-between;
+  font: var(--mat-sys-title-medium);
+}
+
+.task {
+  display: flex;
+  align-items: center;
+}
+
+.task input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+.task input:hover {
+  border-color: var(--mat-sys-outline-variant);
+}
+
+.task input:focus {
+  border-color: var(--mat-sys-primary);
+  outline: none;
+}
+
+.task.done input:not(:focus) {
+  color: var(--mat-sys-on-surface-variant);
+  text-decoration: line-through;
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: var(--db-space-1);
+}
+
+.add mat-form-field {
+  flex: 1;
+}
+
+.comment {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: var(--db-space-1) 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.comment p {
+  margin: 4px 0 0;
+  color: var(--mat-sys-on-surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  font: var(--mat-sys-body-small);
+}
