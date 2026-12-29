@@ -20,18 +20,12 @@
       @if (store.day(); as day) {
         <!-- Banners -->
         @if (store.pending().length > 0) {
-          <div class="banner warning" role="status">
-            <mat-icon fontSet="material-symbols-outlined">event_busy</mat-icon>
-            <span class="grow">
-              @if (store.pending().length === 1) {
-                {{ 'home.pendingOne' | t }}
-              } @else {
-                {{ 'home.pending' | t: { count: store.pending().length } }}
-              }
-            </span>
+          <div class="banner" role="status">
+            <mat-icon fontSet="material-symbols-outlined">edit_calendar</mat-icon>
+            <span class="grow">{{ 'home.editableDays' | t }}</span>
             @for (pending of store.pending(); track pending.date) {
               <a mat-button [routerLink]="['/days', pending.date, 'close']">
-                {{ 'home.pendingAction' | t }} {{ asDate(pending.date) | date: 'EEE d' : undefined : i18n.language() }}
+                {{ asDate(pending.date) | date: 'EEE d' : undefined : i18n.language() }}
               </a>
             }
           </div>
@@ -52,9 +46,14 @@
               </mat-chip>
             </mat-chip-set>
             @if (day.status === 'OPEN') {
-              <a mat-flat-button routerLink="/close">
+              <a mat-stroked-button routerLink="/close">
                 <mat-icon fontSet="material-symbols-outlined">bedtime</mat-icon>
                 {{ 'home.closeDay' | t }}
+              </a>
+            } @else if (day.editable) {
+              <a mat-stroked-button routerLink="/close">
+                <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                {{ 'home.editDay' | t }}
               </a>
             }
           </div>
@@ -83,9 +82,6 @@
               <mat-card-title>{{ 'home.tasks.title' | t }}</mat-card-title>
             </mat-card-header>
             <mat-card-content>
-              @if (store.previousDayNotClosed() && day.tasks.length === 0) {
-                <p class="hint warning-text">{{ 'home.previousDayNotClosed' | t }}</p>
-              }
               @for (task of day.tasks; track task.position) {
                 <div class="row">
                   <mat-checkbox

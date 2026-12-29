@@ -24,7 +24,7 @@ export type DayStatus = 'OPEN' | 'CLOSED_MANUAL' | 'CLOSED_AUTO' | 'CORRECTED';
 
 export type MissingToClose = 'HABITS' | 'TOMORROW_TASKS';
 
-export type DayWarning = 'PREVIOUS_DAY_NOT_CLOSED' | 'BELOW_RECOMMENDED_TASKS';
+export type DayWarning = 'BELOW_RECOMMENDED_TASKS';
 
 export interface DayHabit {
   habitId: string;
@@ -61,8 +61,10 @@ export interface DayView {
   warnings: DayWarning[];
 }
 
+/** Past day that can still be edited. */
 export interface PendingDay {
   date: string;
+  status: DayStatus;
   editableUntil: string;
 }
 
